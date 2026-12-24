@@ -53,24 +53,26 @@ python run_cli.py hosting status</code></pre>
 
     <section id="tools" class="card">
       <h2 style="margin-top:0;">All 13 MCP Tools</h2>
-      <table>
-        <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-        <tbody>
-          <tr><td><code>echoaction_doctor</code></td><td>Inspect local vault, TWiN Compass, hosting exposure, connectors, EN/ES i18n, and sibling Roshi MCPs</td></tr>
-          <tr><td><code>manage_hosting</code></td><td>Control <code>local_only</code> (default) vs opt-in <code>intranet</code>, token rotation, and local daemon start/stop</td></tr>
-          <tr><td><code>open_dashboard</code></td><td>Start local daemon and open <code>https://roshi.echoaction.local/</code> as a standalone desktop PWA</td></tr>
-          <tr><td><code>manage_profile</code></td><td>Read or update explicit user-owned Civic Values &amp; Contact Profile (never infers ideology)</td></tr>
-          <tr><td><code>manage_privacy_policy</code></td><td>Inspect or lock privacy policy (<code>unmute</code>/<code>unlock</code> blocked when locked; unlock is CLI-only)</td></tr>
-          <tr><td><code>manage_watchlist</code></td><td>Manage explicit user-chosen civic watchlist topics</td></tr>
-          <tr><td><code>start_guided_civic_conversation</code></td><td>Step 1 guided intake (EN/ES) inside TWiN Compass + PreCrisis guardrails; opens a Civic Case</td></tr>
-          <tr><td><code>resolve_authority_map</code></td><td>Tier-0 deterministic jurisdiction lookup, verified contacts, pre-vote bills, and communities</td></tr>
-          <tr><td><code>lookup_my_legislators</code></td><td>Resolve U.S. House, U.S. Senate, and Texas Legislators from ZIP, street address, or profile</td></tr>
-          <tr><td><code>compose_civic_action_draft</code></td><td>Prepare voice-preserving Call Mode scripts, printable mail letters, or emails (<code>drafted</code> state)</td></tr>
-          <tr><td><code>approve_action_handoff</code></td><td>Defaults to <code>dry_run=True</code> preview; explicit ack opens handoff honestly as <code>handoff_opened</code></td></tr>
-          <tr><td><code>list_civic_cases</code> / <code>get_civic_case</code></td><td>Full-text SQLite FTS5 search and full case inspection</td></tr>
-          <tr><td><code>record_follow_the_echo_update</code> / <code>export_civic_case</code> / <code>report_source_error</code> / <code>get_civic_digest</code> / <code>get_election_reference_fixture</code></td><td>Follow the Echo honest state transitions, SHA-256 exports, factual corrections, bill digest, and synthetic election fixture</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap" role="region" aria-label="All 13 MCP Tools" tabindex="0">
+        <table>
+          <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>echoaction_doctor</code></td><td>Inspect local vault, TWiN Compass, hosting exposure, connectors, EN/ES i18n, and sibling Roshi MCPs</td></tr>
+            <tr><td><code>manage_hosting</code></td><td>Control <code>local_only</code> (default) vs opt-in <code>intranet</code>, token rotation, and local daemon start/stop</td></tr>
+            <tr><td><code>open_dashboard</code></td><td>Start local daemon and open <code>https://roshi.echoaction.local/</code> as a standalone desktop PWA</td></tr>
+            <tr><td><code>manage_profile</code></td><td>Read or update explicit user-owned Civic Values &amp; Contact Profile (never infers ideology)</td></tr>
+            <tr><td><code>manage_privacy_policy</code></td><td>Inspect or lock privacy policy (<code>unmute</code>/<code>unlock</code> blocked when locked; unlock is CLI-only)</td></tr>
+            <tr><td><code>manage_watchlist</code></td><td>Manage explicit user-chosen civic watchlist topics</td></tr>
+            <tr><td><code>start_guided_civic_conversation</code></td><td>Step 1 guided intake (EN/ES) inside TWiN Compass + PreCrisis guardrails; opens a Civic Case</td></tr>
+            <tr><td><code>resolve_authority_map</code></td><td>Tier-0 deterministic jurisdiction lookup, verified contacts, pre-vote bills, and communities</td></tr>
+            <tr><td><code>lookup_my_legislators</code></td><td>Resolve U.S. House, U.S. Senate, and Texas Legislators from ZIP, street address, or profile</td></tr>
+            <tr><td><code>compose_civic_action_draft</code></td><td>Prepare voice-preserving Call Mode scripts, printable mail letters, or emails (<code>drafted</code> state)</td></tr>
+            <tr><td><code>approve_action_handoff</code></td><td>Defaults to <code>dry_run=True</code> preview; explicit ack opens handoff honestly as <code>handoff_opened</code></td></tr>
+            <tr><td><code>list_civic_cases</code> / <code>get_civic_case</code></td><td>Full-text SQLite FTS5 search and full case inspection</td></tr>
+            <tr><td><code>record_follow_the_echo_update</code> / <code>export_civic_case</code> / <code>report_source_error</code> / <code>get_civic_digest</code> / <code>get_election_reference_fixture</code></td><td>Follow the Echo honest state transitions, SHA-256 exports, factual corrections, bill digest, and synthetic election fixture</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <footer>
