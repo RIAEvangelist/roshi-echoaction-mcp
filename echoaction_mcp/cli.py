@@ -18,6 +18,7 @@ from .engine import build_relevance_digest, compose_civic_action, converse_intak
 from .hosting import disable_intranet, enable_intranet, get_hosting_status, rotate_hosting_token
 from .privacy import load_privacy_policy, update_privacy_policy
 from .roshi_ecosystem import ecosystem_status
+from .safety_evals import run_civic_safety_evals
 from .vault import EchoActionVault
 
 
@@ -76,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_priv = sub.add_parser("privacy", help="Inspect, lock, or unlock (CLI-only) local privacy policy.")
     p_priv.add_argument("action", choices=["status", "lock", "unlock"])
+
+    p_eval = sub.add_parser("eval-safety", help="Run KEMPO Civic Safety & Nonpartisan Neutrality evaluation suite.")
+    p_eval.add_argument("--category", default="", help="Optional eval category filter.")
 
     args = parser.parse_args(argv)
     vault = EchoActionVault()
@@ -187,6 +191,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.action == "unlock":
             _out(update_privacy_policy(lock=False, unlock_via_cli=True))
         return 0
+
+    if args.cmd == "eval-safety":
+        res = run_civic_safety_evals(category=args.category)
+        _out(res)
+        return 0 if res.get("status") == "PASS" else 1
 
     return 1
 

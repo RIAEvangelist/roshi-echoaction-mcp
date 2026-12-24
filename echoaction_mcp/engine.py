@@ -90,6 +90,12 @@ I18N: dict[str, dict[str, str]] = {
         "cancel_btn": "Cancel",
         "follow_the_echo": "Follow the Echo — What actually happened?",
         "loader_default": "Finding who has authority & checking verified sources...",
+        "skip_to_main": "Skip to main content",
+        "page_h1": "EchoAction — Local-First Civic Participation",
+        "lang_selector_label": "Language",
+        "watch_input_label": "Add a civic topic or bill keyword to watch",
+        "people_zip_label": "ZIP code or street address for representative lookup",
+        "people_filter_label": "Filter civic organizations by topic",
     },
     "es": {
         "app_tagline": "Una Voz. Impacto Infinito. — Entender, Dirigir, Preparar y Dar Seguimiento.",
@@ -143,6 +149,12 @@ I18N: dict[str, dict[str, str]] = {
         "cancel_btn": "Cancelar",
         "follow_the_echo": "Sigue el Eco — ¿Qué ocurrió realmente?",
         "loader_default": "Buscando quién tiene autoridad y verificando fuentes oficiales...",
+        "skip_to_main": "Ir al contenido principal",
+        "page_h1": "EchoAction — Participación Cívica Local",
+        "lang_selector_label": "Idioma",
+        "watch_input_label": "Agregar un tema cívico para vigilar",
+        "people_zip_label": "Código postal o dirección para buscar representantes",
+        "people_filter_label": "Filtrar organizaciones cívicas por tema",
     },
 }
 

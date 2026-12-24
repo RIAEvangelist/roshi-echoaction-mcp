@@ -23,11 +23,29 @@ body {
     radial-gradient(ellipse 70% 38% at 50% -4%, rgba(212, 168, 83, 0.14), transparent 68%),
     radial-gradient(circle at 14% 8%, rgba(56, 189, 248, 0.14), transparent 34rem),
     var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
 }
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 9999;
+  padding: 0.65rem 1.05rem;
+  min-height: 44px;
+  border-radius: 10px;
+  background: #08101c;
+  color: var(--gold-soft);
+  border: 2px solid var(--cyan);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+.skip-link:focus { top: 0.75rem; text-decoration: none; }
 a { color: var(--cyan); text-decoration: none; }
 a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 nav {
   display: flex;
   align-items: center;
@@ -54,8 +72,12 @@ nav::after {
 }
 .nav-brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; }
 .nav-brand img { width: 32px; height: 32px; object-fit: contain; }
-.nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-nav a { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+.nav-links { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+nav a {
+  color: var(--muted); font-weight: 600; font-size: 0.9rem;
+  min-height: 44px; padding: 0.45rem 0.65rem; border-radius: 8px;
+  display: inline-flex; align-items: center;
+}
 nav a:hover, nav a.active { color: var(--gold-soft); text-decoration: none; }
 .badge {
   display: inline-block;
@@ -84,7 +106,9 @@ h1, h2 { color: var(--gold-soft); }
 .hero img { width: 132px; height: 132px; object-fit: contain; flex-shrink: 0; }
 .cta-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0; }
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.6rem 1.05rem;
   border-radius: 10px;
   font-weight: 700;
@@ -95,6 +119,7 @@ h1, h2 { color: var(--gold-soft); }
 }
 .btn-primary {
   background: linear-gradient(135deg, #d4a853, #b5842e);
+  background-color: #d4a853;
   color: #08101c;
   border-color: #e6bf6d;
 }

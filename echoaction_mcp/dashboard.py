@@ -74,6 +74,7 @@ from .hosting import (
 from .lan_share import bind_http_server_with_fallback, wrap_handler_with_lan_share
 from .privacy import load_privacy_policy
 from .roshi_ecosystem import ecosystem_status, notify_speech_daemon, register_with_server_manager_async
+from .safety_evals import run_civic_safety_evals
 from .vault import EchoActionVault, ReceiptIntegrityError
 
 _ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -288,7 +289,9 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                 return
 
             if is_html_page:
-                self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
+                req_lang = "es" if (qs.get("lang") or ["en"])[0].strip().lower().startswith("es") else "en"
+                rendered = DASHBOARD_HTML.replace('<html lang="en">', f'<html lang="{req_lang}">', 1)
+                self._send_bytes(rendered.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if path == "/manifest.webmanifest":
@@ -313,12 +316,14 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                 return
 
             if path == "/api/v1/status":
-                lang = (qs.get("lang") or ["en"])[0]
+                lang_raw = (qs.get("lang") or ["en"])[0]
+                lang_norm = "es" if str(lang_raw).strip().lower().startswith("es") else "en"
                 self._send_json(
                     {
                         "service": SERVICE_NAME,
                         "version": __version__,
                         "canonical_url": CANONICAL_URL,
+                        "language": lang_norm,
                         "is_loopback_client": is_loopback_request(self._client_ip(), self.headers),
                         "vault": vault.stats(),
                         "profile": vault.get_profile(),
@@ -327,9 +332,14 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                         "privacy": load_privacy_policy(state_dir=state_dir),
                         "connectors": list_connectors_catalog(),
                         "ecosystem": ecosystem_status(),
-                        "i18n": get_i18n(lang),
+                        "i18n": get_i18n(lang_norm),
                     }
                 )
+                return
+
+            if path == "/api/v1/evals/safety":
+                cat = (qs.get("category") or [""])[0]
+                self._send_json(run_civic_safety_evals(category=cat))
                 return
 
             if path == "/api/v1/hosting":
@@ -848,23 +858,30 @@ LAN_LOGIN_HTML = r"""<!DOCTYPE html>
     html, body { overflow-x: clip; max-width: 100%; }
     body {
       margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.25rem;
+      background-color: #08101c;
       background: radial-gradient(circle at top, #10243d 0%, #08101c 65%);
       color: #f1f5f9; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
     .box {
       width: 100%; max-width: 420px; background: #0f1b2e; border: 1px solid rgba(212, 168, 83, 0.3);
       border-radius: 18px; padding: 1.75rem; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
     }
     img { width: 76px; height: 76px; margin-bottom: 0.6rem; }
-    h1 { margin: 0.2rem 0 0.4rem; font-size: 1.35rem; color: #d4a853; }
-    p { color: #94a3b8; font-size: 0.94rem; line-height: 1.5; margin-bottom: 1.25rem; }
+    h1 { margin: 0.2rem 0 0.4rem; font-size: 1.35rem; color: #f2cf83; }
+    p { color: #a6bbd4; font-size: 0.94rem; line-height: 1.5; margin-bottom: 1.25rem; }
     input {
       width: 100%; box-sizing: border-box; padding: 0.8rem 0.9rem; border-radius: 12px;
       border: 1px solid rgba(56, 189, 248, 0.35); background: #08101c; color: #f1f5f9;
       font: inherit; font-size: max(16px, 1rem); margin-bottom: 0.85rem; min-height: 44px;
     }
+    input:focus-visible, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
     button {
       width: 100%; min-height: 44px; padding: 0.8rem; border-radius: 12px; border: 1px solid #d4a853;
+      background-color: #0284c7;
       background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff; font-weight: 700;
       font-size: 1rem; cursor: pointer; touch-action: manipulation;
     }
@@ -881,6 +898,7 @@ LAN_LOGIN_HTML = r"""<!DOCTYPE html>
     <h1>EchoAction</h1>
     <p>This private home-network session is protected so your civic notes stay yours. Enter your access code (or open your one-tap invite link).</p>
     <form id="login-form">
+      <label for="code" class="sr-only">Access code</label>
       <input id="code" type="password" placeholder="Access code (rsh_...)" autocomplete="current-password" required autofocus />
       <button type="submit">Enter EchoAction</button>
       <div id="err" class="err" role="alert"></div>
@@ -930,8 +948,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       --border-soft: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --text-soft: #cbd5e1;
-      --muted: #94a3b8;
-      --gold: #d4a853;
+      --muted: #a6bbd4;
+      --gold: #e6bf6d;
+      --gold-soft: #f2cf83;
       --teal: #14b8a6;
       --cyan: #38bdf8;
       --ok: #34d399;
@@ -945,6 +964,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(ellipse at top, #10233d 0%, var(--bg) 62%);
+      background-color: var(--bg);
       color: var(--text);
       font-size: 16px;
       line-height: 1.65;
@@ -952,6 +972,17 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       overflow-x: clip;
       max-width: 100%;
     }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; left: 0.75rem; top: -4rem; z-index: 9999;
+      padding: 0.65rem 1.05rem; min-height: 44px; border-radius: 10px;
+      background: #08101c; color: #f2cf83; border: 2px solid var(--cyan);
+      font-weight: 700; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .skip-link:focus { top: 0.75rem; }
     a { color: var(--cyan); text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
     button, .btn-link {
       font: inherit;
@@ -1106,8 +1137,8 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       border: 1px solid transparent; transition: all 0.2s ease;
     }
     .step-dot.active {
-      color: var(--gold); border-color: rgba(212, 168, 83, 0.4);
-      background: rgba(212, 168, 83, 0.1); font-weight: 600;
+      color: var(--gold-soft); border-color: rgba(212, 168, 83, 0.48);
+      background: rgba(212, 168, 83, 0.14); font-weight: 600;
     }
     .step-dot.done { color: var(--teal); cursor: pointer; }
     .step-sep { opacity: 0.3; }
@@ -1132,7 +1163,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
     .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.85rem 0 1.1rem; }
     .chip {
-      font-size: 0.86rem; padding: 0.42rem 0.82rem; border-radius: 999px; min-height: 38px;
+      font-size: 0.88rem; padding: 0.48rem 0.9rem; border-radius: 999px; min-height: 44px;
       background: rgba(20, 184, 166, 0.08); border-color: rgba(20, 184, 166, 0.28); color: #ccfbf1;
     }
     .chip:hover { background: rgba(20, 184, 166, 0.2); border-color: var(--teal); }
@@ -1626,6 +1657,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   </style>
 </head>
 <body>
+  <a class="skip-link no-print" href="#top" id="skip-to-main">Skip to main content</a>
   <header class="top-bar no-print">
     <a class="brand" href="#top" id="brand-home">
       <img src="/assets/logo.png" alt="EchoAction" width="38" height="38" />
@@ -1634,7 +1666,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         <div class="brand-sub" id="tagline">One calm step at a time.</div>
       </div>
     </a>
-    <div class="top-actions">
+    <nav class="top-actions" aria-label="Main navigation">
       <select id="lang-select" aria-label="Language" class="icon-btn">
         <option value="en">EN</option>
         <option value="es">ES</option>
@@ -1644,18 +1676,19 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       <button id="btn-open-cases" type="button" class="icon-btn"><span id="lbl-nav-cases">My Cases</span> <span id="cases-count-badge" class="badge teal" style="margin-left:0.2rem;">0</span></button>
       <button id="btn-open-profile" type="button" class="icon-btn">Profile</button>
       <button id="btn-open-settings" type="button" class="icon-btn" aria-label="Settings, Sharing, and More">⚙ More</button>
-    </div>
+    </nav>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
+    <h1 id="page-h1" class="sr-only">EchoAction — Local-First Civic Participation</h1>
     <!-- Calm 4-Step Progress Bar (Guided Mode) -->
     <div id="journey-stepper" class="stepper no-print" aria-label="Progress">
       <span id="dot-1" class="step-dot active">1. Share</span>
-      <span class="step-sep">·</span>
+      <span class="step-sep" aria-hidden="true">·</span>
       <span id="dot-2" class="step-dot">2. Location</span>
-      <span class="step-sep">·</span>
+      <span class="step-sep" aria-hidden="true">·</span>
       <span id="dot-3" class="step-dot">3. Your Path</span>
-      <span class="step-sep">·</span>
+      <span class="step-sep" aria-hidden="true">·</span>
       <span id="dot-4" class="step-dot">4. Act & Follow</span>
     </div>
 
@@ -1947,7 +1980,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           <strong style="font-size:0.92rem;color:var(--gold);">Your Watched Passions &amp; Values:</strong>
           <div id="watch-passions-chips" class="chips" style="margin:0.5rem 0 0.65rem;"></div>
           <div class="inline-search-row">
-            <input id="watch-add-input" placeholder="Add another passion to watch (e.g., plant medicine, environment, mental health, schools)..." />
+            <input id="watch-add-input" aria-label="Add a civic topic or bill keyword to watch" placeholder="Add another passion to watch (e.g., plant medicine, environment, mental health, schools)..." />
             <button id="btn-watch-add" type="button" class="primary">+ Watch Topic</button>
           </div>
         </div>
@@ -1985,14 +2018,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             </div>
           </div>
           <div class="inline-search-row" style="margin:0.65rem 0;">
-            <input id="people-zip-input" placeholder="ZIP or street address (e.g., 77084 or 123 Oak St, Conroe, TX 77301)" />
+            <input id="people-zip-input" aria-label="ZIP code or street address for representative lookup" placeholder="ZIP or street address (e.g., 77084 or 123 Oak St, Conroe, TX 77301)" />
             <button id="btn-people-legislators" type="button" class="gold">Lookup Representatives</button>
           </div>
           <div id="people-legislators-list"></div>
         </div>
 
         <div class="inline-search-row" style="margin-bottom:0.9rem;">
-          <input id="people-filter-input" placeholder="Filter by topic (e.g., trees, bees, mental health, veterans, education)..." />
+          <input id="people-filter-input" aria-label="Filter civic organizations by topic" placeholder="Filter by topic (e.g., trees, bees, mental health, veterans, education)..." />
           <button id="btn-people-search" type="button" class="primary">Find Groups</button>
         </div>
 
@@ -2134,7 +2167,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
   <!-- NATIVE <dialog> LAUNCH-BLOCKING APPROVAL GATE (Modern Web Guidance) -->
   <dialog id="approval-dialog" aria-labelledby="approval-title">
-    <h1 id="approval-title">Review &amp; Approve Before Opening</h1>
+    <h2 id="approval-title">Review &amp; Approve Before Opening</h2>
     <div id="approval-meta" class="muted" style="margin-bottom:0.75rem;"></div>
     <div id="approval-segments" style="margin-bottom:0.75rem;"></div>
     <label for="approval-draft-edit"><strong>Final Wording (edit anything you like):</strong></label>
@@ -3847,6 +3880,12 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       setTxt('btn-approval-cancel', i18n.cancel_btn);
       setTxt('btn-approval-confirm', i18n.approval_confirm_btn);
       setTxt('loader-text', i18n.loader_default);
+      setTxt('skip-to-main', i18n.skip_to_main);
+      setTxt('page-h1', i18n.page_h1);
+      if ($('lang-select') && i18n.lang_selector_label) $('lang-select').setAttribute('aria-label', i18n.lang_selector_label);
+      if ($('watch-add-input') && i18n.watch_input_label) $('watch-add-input').setAttribute('aria-label', i18n.watch_input_label);
+      if ($('people-zip-input') && i18n.people_zip_label) $('people-zip-input').setAttribute('aria-label', i18n.people_zip_label);
+      if ($('people-filter-input') && i18n.people_filter_label) $('people-filter-input').setAttribute('aria-label', i18n.people_filter_label);
       if (!shareHistory.some((m) => m.role === 'user') && i18n.find_path_btn) {
         setTxt('btn-step1-next', i18n.find_path_btn);
       }
@@ -3860,6 +3899,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     async function loadStatus() {
       const lang = $('lang-select').value;
       const st = await api('/api/v1/status?lang=' + encodeURIComponent(lang));
+      if (st.language) {
+        document.documentElement.lang = st.language;
+      }
       if (st.i18n) {
         applyI18n(st.i18n);
       }
@@ -3928,6 +3970,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       showView('guided', 1);
       loadStatus();
     });
+
+    (function initLanguageFromQuery() {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang && urlLang.toLowerCase().startsWith('es') && $('lang-select')) {
+        $('lang-select').value = 'es';
+        document.documentElement.lang = 'es';
+      }
+    })();
 
     loadStatus().catch(() => {});
   </script>

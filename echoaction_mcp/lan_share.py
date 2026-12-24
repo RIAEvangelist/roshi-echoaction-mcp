@@ -685,8 +685,13 @@ def render_lan_signin_gate_html(service_name: str, *, canonical_hostname: str = 
   body {{
     margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 50% 30%, #111d30 0%, #08101c 75%);
+    background-color: #08101c;
     color: #e6eef8; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     padding: 18px;
+  }}
+  .sr-only {{
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }}
   .card {{
     width: 100%; max-width: 420px; padding: 28px 26px; border-radius: 18px;
@@ -695,41 +700,45 @@ def render_lan_signin_gate_html(service_name: str, *, canonical_hostname: str = 
   }}
   .pill {{
     display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    color: #d4a853; background: rgba(212, 168, 83, 0.14); border: 1px solid rgba(212, 168, 83, 0.34);
+    color: #f2cf83; background: rgba(212, 168, 83, 0.14); border: 1px solid rgba(212, 168, 83, 0.34);
     margin-bottom: 10px;
   }}
   h1 {{ margin: 0 0 8px; font-size: 20px; color: #f8fafc; }}
-  p {{ margin: 0 0 18px; font-size: 13.5px; color: #9aa9be; line-height: 1.5; }}
+  p {{ margin: 0 0 18px; font-size: 13.5px; color: #a6bbd4; line-height: 1.5; }}
   input {{
-    width: 100%; padding: 11px 13px; border-radius: 10px; font-size: 14px;
+    width: 100%; min-height: 44px; padding: 11px 13px; border-radius: 10px; font-size: 16px;
     font-family: ui-monospace, Menlo, Consolas, monospace;
-    background: #08101c; color: #e6eef8; border: 1px solid #2b3c54; margin-bottom: 12px;
+    background: #08101c; color: #e6eef8; border: 1px solid #3c5270; margin-bottom: 12px;
   }}
-  input:focus {{ outline: none; border-color: #d4a853; }}
+  input:focus-visible, button:focus-visible, a:focus-visible {{
+    outline: 2px solid #38bdf8; outline-offset: 2px;
+  }}
   button {{
-    width: 100%; padding: 11px 16px; border-radius: 10px; border: none; cursor: pointer;
-    background: linear-gradient(135deg, #d4a853, #e6c278); color: #08101c;
+    width: 100%; min-height: 44px; padding: 11px 16px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #d4a853, #e6c278);
+    background-color: #d4a853; color: #08101c;
     font-weight: 700; font-size: 14px;
   }}
-  .err {{ margin-top: 12px; font-size: 13px; color: #f87171; min-height: 18px; }}
-  .note {{ margin-top: 14px; font-size: 12px; color: #7e90a8; }}
+  .err {{ margin-top: 12px; font-size: 13px; color: #fca5a5; min-height: 18px; }}
+  .note {{ margin-top: 14px; font-size: 12px; color: #a6bbd4; }}
 </style>
 </head>
 <body>
-  <div class="card">
+  <main class="card">
     <div class="pill">INTRANET (LAN) ACCESS</div>
     <h1>{safe_name}</h1>
-    <p id="status-msg">Enter the local Intranet access token shown on the host computer (or scan the QR code from the host dashboard).</p>
+    <p id="status-msg" aria-live="polite">Enter the local Intranet access token shown on the host computer (or scan the QR code from the host dashboard).</p>
     <form id="pair-form">
+      <label for="tok-input" class="sr-only">Intranet access token</label>
       <input id="tok-input" type="password" autocomplete="off" placeholder="rsh_..." required />
       <button type="submit" id="submit-btn">Sign In on This Device</button>
     </form>
-    <div class="err" id="err-box"></div>
+    <div class="err" id="err-box" role="alert" aria-live="assertive"></div>
     <div class="note">Sets a secure HttpOnly session cookie on this device — no token stays in the URL bar.{f" ({safe_host})" if safe_host else ""}</div>
     <div class="note" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
-      Want trusted HTTPS padlock &amp; Installable App (PWA)? <a id="trust-link" href="/trust" style="color:#d4a853;font-weight:600;">Install Local CA Certificate</a>
+      Want trusted HTTPS padlock &amp; Installable App (PWA)? <a id="trust-link" href="/trust" style="color:#f2cf83;font-weight:600;">Install Local CA Certificate</a>
     </div>
-  </div>
+  </main>
   <script>
     (function() {{
       async function exchange(token) {{
