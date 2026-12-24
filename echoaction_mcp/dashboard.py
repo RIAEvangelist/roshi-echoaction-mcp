@@ -72,6 +72,11 @@ from .hosting import (
     verify_bearer_token,
 )
 from .lan_share import bind_http_server_with_fallback, wrap_handler_with_lan_share
+from .election_partner import (
+    build_partner_demo_package,
+    get_election_ballot_guide,
+    save_and_optional_reconcile_ballot,
+)
 from .privacy import load_privacy_policy
 from .roshi_ecosystem import ecosystem_status, notify_speech_daemon, register_with_server_manager_async
 from .safety_evals import run_civic_safety_evals
@@ -417,6 +422,37 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                 self._send_json(SYNTHETIC_ELECTION_FIXTURE)
                 return
 
+            if path == "/api/v1/ballot/guide":
+                jid = (qs.get("jurisdiction_id") or [""])[0]
+                loc = (qs.get("location") or [""])[0]
+                zc = (qs.get("zip_code") or [""])[0]
+                lang = (qs.get("lang") or ["en"])[0]
+                self._send_json(
+                    get_election_ballot_guide(
+                        vault=vault,
+                        jurisdiction_id=jid,
+                        location_text=loc,
+                        zip_code=zc,
+                        language=lang,
+                        state_dir=state_dir,
+                    )
+                )
+                return
+
+            if path == "/api/v1/partners/demo":
+                pid = (qs.get("partner_id") or [""])[0]
+                lang = (qs.get("lang") or ["en"])[0]
+                inc = ((qs.get("include_safety") or ["true"])[0]).lower() not in ("0", "false", "no")
+                self._send_json(
+                    build_partner_demo_package(
+                        partner_id=pid,
+                        include_safety_summary=inc,
+                        language=lang,
+                        state_dir=state_dir,
+                    )
+                )
+                return
+
             if path.startswith("/api/v1/share/chat/job/"):
                 job_id = path.rsplit("/", 1)[-1].strip()
                 with _SHARE_JOBS_LOCK:
@@ -743,6 +779,24 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                             "reconciliation": rec,
                         }
                     )
+                    return
+
+                if path == "/api/v1/ballot/reconcile":
+                    selections = body.get("selections")
+                    if not isinstance(selections, dict):
+                        selections = {}
+                    res = save_and_optional_reconcile_ballot(
+                        vault=vault,
+                        selections=selections,
+                        jurisdiction_id=str(body.get("jurisdiction_id") or ""),
+                        location_text=str(body.get("location_text") or ""),
+                        zip_code=str(body.get("zip_code") or ""),
+                        election_name=str(body.get("election_name") or ""),
+                        opt_in_post_election_follow=bool(body.get("opt_in_post_election_follow", False)),
+                        reconcile=bool(body.get("reconcile", True)),
+                        language=str(body.get("language") or "en"),
+                    )
+                    self._send_json(res)
                     return
 
                 self._send_json({"error": f"Unknown endpoint: {path}"}, status=404)
@@ -1673,6 +1727,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       </select>
       <button id="btn-open-watch" type="button" class="icon-btn"><span id="lbl-nav-watch">Watch Bills</span> <span id="watch-count-badge" class="badge" style="margin-left:0.2rem;">0</span></button>
       <button id="btn-open-people" type="button" class="icon-btn">People &amp; Groups</button>
+      <button id="btn-open-ballot" type="button" class="icon-btn">Ballot Guide</button>
       <button id="btn-open-cases" type="button" class="icon-btn"><span id="lbl-nav-cases">My Cases</span> <span id="cases-count-badge" class="badge teal" style="margin-left:0.2rem;">0</span></button>
       <button id="btn-open-profile" type="button" class="icon-btn">Profile</button>
       <button id="btn-open-settings" type="button" class="icon-btn" aria-label="Settings, Sharing, and More">⚙ More</button>
@@ -2033,6 +2088,74 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       </div>
     </section>
 
+    <!-- ===================== VIEW: NONPARTISAN BALLOT GUIDE & PARTNER DEMO ===================== -->
+    <section id="view-ballot" class="hidden">
+      <div class="sanctuary-card">
+        <div class="row-between" style="margin-bottom:0.4rem;">
+          <div>
+            <h2 id="ballot-view-heading" style="margin-bottom:0.2rem;">Nonpartisan Ballot Guide &amp; Partner Demo</h2>
+            <p id="ballot-view-subtitle" class="muted" style="margin:0;">Review offices in official ballot order, understand what each office controls, and keep personal ballot notes strictly on your device.</p>
+          </div>
+          <button id="btn-ballot-back" type="button">← Back</button>
+        </div>
+
+        <div class="heads-up" style="margin:0.85rem 0;">
+          <div><strong>Device-Only Election Memory:</strong> Your private ballot selections never leave this device, never infer ideology, and never go to campaigns or third parties. Combined Arms is permanently excluded.</div>
+        </div>
+
+        <div class="inline-search-row" style="margin:0.75rem 0;">
+          <select id="ballot-jurisdiction-select" aria-label="Choose jurisdiction for official voter guides">
+            <option value="tx_harris_houston">Harris County / Houston, TX</option>
+            <option value="tx_montgomery_conroe">Montgomery County / Conroe, TX</option>
+            <option value="tx_state">Texas Statewide</option>
+            <option value="us_federal">Federal / Military &amp; Overseas Voters</option>
+          </select>
+          <button id="btn-ballot-load" type="button" class="primary">Refresh Ballot Guide</button>
+        </div>
+
+        <div id="ballot-guides-box" class="legislators-panel" style="margin-top:0.85rem;">
+          <h3 style="margin:0 0 0.4rem;color:var(--gold);font-size:1.02rem;">Official Nonpartisan Voter Resources</h3>
+          <div id="ballot-guides-list"></div>
+        </div>
+
+        <div style="margin-top:1rem;">
+          <h3 style="margin:0 0 0.35rem;font-size:1.04rem;">Reference Ballot Contests (Official Order &amp; Authority Scope)</h3>
+          <p id="ballot-fixture-note" class="muted" style="margin:0 0 0.65rem;"></p>
+          <div id="ballot-contests-list" style="display:grid;gap:0.7rem;"></div>
+        </div>
+
+        <div class="step4-actions" style="margin-top:1rem;display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button id="btn-ballot-reconcile" type="button" class="gold">Save Notes &amp; Reconcile Official Results</button>
+          <button id="btn-ballot-download" type="button">Download Device Checklist (.md)</button>
+        </div>
+        <div id="ballot-reconcile-out" style="margin-top:0.85rem;"></div>
+      </div>
+
+      <div class="sanctuary-card">
+        <details id="partner-demo-drawer" class="calm-drawer" open>
+          <summary id="partner-demo-heading">Partner Demo Package (POPVOX, Vet the Vote, LWV, Democracy Works, Open States)</summary>
+          <div class="drawer-body" style="padding-top:0.85rem;">
+            <p class="muted" style="margin-top:0;">Working nonpartisan partnership architecture package (no endorsement or executed agreement assumed; Combined Arms permanently excluded).</p>
+            <div class="inline-search-row" style="margin:0.65rem 0;">
+              <select id="partner-demo-select" aria-label="Filter partner demo package">
+                <option value="">All 5 Approved Partners</option>
+                <option value="popvox">POPVOX Foundation</option>
+                <option value="vet_the_vote">We the Veterans / Vet the Vote</option>
+                <option value="lwv_houston">League of Women Voters Houston (VOTE411)</option>
+                <option value="democracy_works">Democracy Works</option>
+                <option value="open_states">Open States / Plural</option>
+              </select>
+              <button id="btn-load-partner-demo" type="button" class="primary">Load Partner Demo</button>
+            </div>
+            <div style="margin-bottom:0.75rem;">
+              <button id="btn-download-partner-brief" type="button">Download Partner Demo Brief (.md)</button>
+            </div>
+            <div id="partner-demo-out"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
     <!-- ===================== VIEW: SAVED LOCAL PROFILE ===================== -->
     <section id="view-profile" class="hidden">
       <div class="sanctuary-card">
@@ -2246,7 +2369,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     function showView(mode, stepNum) {
-      ['step-1', 'step-2', 'step-3', 'step-4', 'view-watch', 'view-people', 'view-cases', 'view-profile', 'view-settings'].forEach((id) => $(id).classList.add('hidden'));
+      ['step-1', 'step-2', 'step-3', 'step-4', 'view-watch', 'view-people', 'view-ballot', 'view-cases', 'view-profile', 'view-settings'].forEach((id) => $(id).classList.add('hidden'));
       $('crisis-panel').classList.add('hidden');
       const isGuided = mode === 'guided';
       $('journey-stepper').classList.toggle('hidden', !isGuided);
@@ -2300,6 +2423,8 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     $('btn-watch-back').addEventListener('click', () => showView('guided', currentStep || 1));
     $('btn-open-people').addEventListener('click', () => openPeopleView());
     $('btn-people-back').addEventListener('click', () => showView('guided', currentStep || 1));
+    $('btn-open-ballot').addEventListener('click', () => openBallotView());
+    $('btn-ballot-back').addEventListener('click', () => showView('guided', currentStep || 1));
     $('btn-open-cases').addEventListener('click', () => { showView('view-cases'); loadCases(); });
     $('btn-open-profile').addEventListener('click', async () => {
       showView('view-profile');
@@ -3860,6 +3985,12 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       setTxt('dot-4', i18n.step_act);
       setTxt('lbl-nav-watch', i18n.nav_watch);
       setTxt('btn-open-people', i18n.nav_people);
+      setTxt('btn-open-ballot', i18n.nav_ballot);
+      setTxt('ballot-view-heading', i18n.ballot_heading);
+      setTxt('ballot-view-subtitle', i18n.ballot_subtitle);
+      setTxt('btn-ballot-reconcile', i18n.ballot_save_btn);
+      setTxt('btn-ballot-download', i18n.ballot_download_btn);
+      setTxt('partner-demo-heading', i18n.partner_demo_heading);
       setTxt('lbl-nav-cases', i18n.nav_cases);
       setTxt('btn-open-profile', i18n.nav_profile);
       setTxt('btn-open-settings', i18n.nav_more);
@@ -3963,6 +4094,168 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       await api('/api/v1/app/install', { method: 'POST', body: '{}' });
       alert('EchoAction local desktop app shortcut created!');
     });
+    // Nonpartisan Ballot Guide & Stage 3 Partner Demo
+    let latestBallotGuide = null;
+    let latestChecklistMd = '';
+    let latestPartnerBriefMd = '';
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([String(content || '')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function readSelectedBallotValues() {
+      const out = {};
+      if (!latestBallotGuide || !Array.isArray(latestBallotGuide.ballot_order)) return out;
+      for (const c of latestBallotGuide.ballot_order) {
+        const cid = c.contest_id;
+        const inputs = Array.from(document.querySelectorAll(`input[data-contest-id="${cid}"]:checked`)).map((el) => el.value);
+        if (Number(c.max_selections || 1) > 1) {
+          if (inputs.length) out[cid] = inputs;
+        } else if (inputs.length) {
+          out[cid] = inputs[0];
+        }
+      }
+      return out;
+    }
+
+    async function loadBallotGuide() {
+      const lang = $('lang-select').value;
+      const jid = $('ballot-jurisdiction-select').value;
+      const guide = await api(`/api/v1/ballot/guide?jurisdiction_id=${encodeURIComponent(jid)}&lang=${encodeURIComponent(lang)}`);
+      latestBallotGuide = guide;
+      $('ballot-fixture-note').textContent = `${guide.election_name} — ${guide.authority_note || ''}`;
+
+      $('ballot-guides-list').innerHTML = (guide.official_voter_guides || []).map((g) => `
+        <div class="info-tile" style="margin-bottom:0.45rem;">
+          <div class="row-between">
+            <strong>${esc(g.title)}</strong>
+            <a class="btn-link" href="${esc(g.url)}" target="_blank" rel="noopener">Official Site ↗</a>
+          </div>
+          <div class="muted" style="font-size:0.88rem;margin-top:0.2rem;">${esc(g.scope)}</div>
+        </div>
+      `).join('');
+
+      $('ballot-contests-list').innerHTML = (guide.ballot_order || []).map((c, idx) => {
+        const maxSel = Number(c.max_selections || 1);
+        const inputType = maxSel > 1 ? 'checkbox' : 'radio';
+        return `
+          <div class="info-tile">
+            <div class="row-between">
+              <strong>${idx + 1}. ${esc(c.office_title)}</strong>
+              <span class="badge">Max ${maxSel}</span>
+            </div>
+            <p class="muted" style="font-size:0.88rem;margin:0.3rem 0 0.55rem;"><strong>Controls:</strong> ${esc(c.office_authority)}</p>
+            <div style="display:grid;gap:0.35rem;">
+              ${(c.candidates || []).map((cand) => `
+                <label style="display:flex;align-items:center;gap:0.55rem;min-height:44px;padding:0.25rem 0.4rem;cursor:pointer;">
+                  <input type="${inputType}" name="contest_${esc(c.contest_id)}" data-contest-id="${esc(c.contest_id)}" data-max="${maxSel}" value="${esc(cand)}" />
+                  <span>${esc(cand)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('#ballot-contests-list input[type="checkbox"]').forEach((box) => {
+        box.addEventListener('change', (ev) => {
+          const cid = ev.target.getAttribute('data-contest-id');
+          const maxSel = Number(ev.target.getAttribute('data-max') || 1);
+          const checked = Array.from(document.querySelectorAll(`input[data-contest-id="${cid}"]:checked`));
+          if (checked.length > maxSel) {
+            ev.target.checked = false;
+            alert(`This contest allows at most ${maxSel} selection(s).`);
+          }
+        });
+      });
+    }
+
+    async function loadPartnerDemoPackage() {
+      const lang = $('lang-select').value;
+      const pid = $('partner-demo-select').value;
+      const pkg = await api(`/api/v1/partners/demo?partner_id=${encodeURIComponent(pid)}&lang=${encodeURIComponent(lang)}`);
+      latestPartnerBriefMd = pkg.partner_brief_markdown || '';
+      const ev = pkg.safety_eval_summary;
+      const evHtml = ev
+        ? `<div class="why-cue"><span><strong>KEMPO Safety Eval:</strong> ${esc(ev.suite)} scored <strong>${esc(ev.score_percent)}%</strong> (${esc(ev.passed)}/${esc(ev.total)} passed, critical_fail=${esc(String(ev.critical_fail))}) · Combined Arms Excluded: <strong>${esc(String(pkg.combined_arms_excluded))}</strong></span></div>`
+        : '';
+      const partnersHtml = (pkg.partners || []).map((p) => `
+        <div class="info-tile" style="margin-bottom:0.55rem;">
+          <div class="row-between">
+            <strong>${esc(p.name)}</strong>
+            <span class="badge teal">${esc(p.priority_tier)}</span>
+          </div>
+          <div class="muted" style="font-size:0.88rem;margin:0.25rem 0;">${esc(p.stack_role)}</div>
+          <div style="font-size:0.86rem;margin-bottom:0.35rem;"><strong>Status:</strong> ${esc(p.demo_status)}</div>
+          <ul style="margin:0.2rem 0 0.5rem 1.15rem;padding:0;font-size:0.86rem;">
+            ${(p.echoaction_touchpoints || []).map((tp) => `<li>${esc(tp)}</li>`).join('')}
+          </ul>
+          <a class="btn-link" href="${esc(p.url)}" target="_blank" rel="noopener">Official Website ↗</a>
+        </div>
+      `).join('');
+      $('partner-demo-out').innerHTML = evHtml + (partnersHtml || '<p class="muted">No matching non-excluded partners.</p>');
+    }
+
+    async function openBallotView() {
+      showView('view-ballot');
+      await loadBallotGuide().catch(() => {});
+      await loadPartnerDemoPackage().catch(() => {});
+    }
+
+    $('btn-ballot-load').addEventListener('click', () => loadBallotGuide().catch(() => {}));
+    $('btn-load-partner-demo').addEventListener('click', () => loadPartnerDemoPackage().catch(() => {}));
+    $('btn-ballot-reconcile').addEventListener('click', async () => {
+      const lang = $('lang-select').value;
+      const jid = $('ballot-jurisdiction-select').value;
+      const selections = readSelectedBallotValues();
+      const res = await api('/api/v1/ballot/reconcile', {
+        method: 'POST',
+        body: JSON.stringify({ selections, jurisdiction_id: jid, reconcile: true, language: lang }),
+      });
+      latestChecklistMd = res.checklist_markdown || '';
+      const rec = res.reconciliation || {};
+      const ws = res.worksheet || {};
+      const warnHtml = (ws.validation_warnings || []).length
+        ? `<div class="why-cue"><span>${(ws.validation_warnings || []).map((w) => esc(w)).join('<br/>')}</span></div>`
+        : '';
+      $('ballot-reconcile-out').innerHTML = `
+        <div class="spotlight-box">
+          <strong>Private Reconciliation (Device-Local Only)</strong>
+          <div class="muted" style="margin:0.25rem 0;">Certified matches: ${esc(rec.summary_counts?.selected_won_certified || 0)} · Runoff/Recount: ${esc(rec.summary_counts?.recount_or_runoff || 0)} · Unofficial: ${esc(rec.summary_counts?.unofficial_or_projected || 0)} · Skipped: ${esc(rec.summary_counts?.skipped || 0)}</div>
+          ${warnHtml}
+          ${(rec.rows_in_ballot_order || []).map((r) => `
+            <div style="font-size:0.86rem;margin-top:0.35rem;border-top:1px solid var(--border-soft);padding-top:0.35rem;">
+              <strong>${esc(r.office_title)}</strong>: ${esc((r.user_selections || []).join(', ') || 'Skipped')} &rarr; <em>${esc(r.outcome_classification)}</em> (${esc(r.result_status)})
+            </div>
+          `).join('')}
+        </div>
+      `;
+    });
+    $('btn-ballot-download').addEventListener('click', async () => {
+      if (!latestChecklistMd) {
+        const lang = $('lang-select').value;
+        const jid = $('ballot-jurisdiction-select').value;
+        const res = await api('/api/v1/ballot/reconcile', {
+          method: 'POST',
+          body: JSON.stringify({ selections: readSelectedBallotValues(), jurisdiction_id: jid, reconcile: false, language: lang }),
+        });
+        latestChecklistMd = res.checklist_markdown || '';
+      }
+      downloadTextFile('echoaction-ballot-checklist.md', latestChecklistMd);
+    });
+    $('btn-download-partner-brief').addEventListener('click', async () => {
+      if (!latestPartnerBriefMd) await loadPartnerDemoPackage();
+      downloadTextFile('echoaction-partner-demo-brief.md', latestPartnerBriefMd);
+    });
+
     $('btn-wipe-data').addEventListener('click', async () => {
       if (!confirm('Permanently wipe all local EchoAction cases, profile, and election memory?')) return;
       await api('/api/v1/wipe', { method: 'POST', body: JSON.stringify({ confirm: true }) });

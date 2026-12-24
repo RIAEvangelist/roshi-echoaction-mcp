@@ -17,6 +17,7 @@ from .desktop_app import get_app_status, install_local_desktop_app, open_dashboa
 from .engine import build_relevance_digest, compose_civic_action, converse_intake, get_i18n
 from .hosting import disable_intranet, enable_intranet, get_hosting_status, rotate_hosting_token
 from .privacy import load_privacy_policy, update_privacy_policy
+from .election_partner import build_partner_demo_package, get_election_ballot_guide, save_and_optional_reconcile_ballot
 from .roshi_ecosystem import ecosystem_status
 from .safety_evals import run_civic_safety_evals
 from .vault import EchoActionVault
@@ -80,6 +81,17 @@ def main(argv: list[str] | None = None) -> int:
 
     p_eval = sub.add_parser("eval-safety", help="Run KEMPO Civic Safety & Nonpartisan Neutrality evaluation suite.")
     p_eval.add_argument("--category", default="", help="Optional eval category filter.")
+
+    p_bal = sub.add_parser("ballot", help="Show local-first Election & Ballot Guide and optional private worksheet reconciliation.")
+    p_bal.add_argument("--location", default="", help="City, county, or ZIP code (e.g., Houston 77084 or Conroe 77301).")
+    p_bal.add_argument("--zip", default="", dest="zip_code", help="Optional ZIP code.")
+    p_bal.add_argument("--lang", choices=["en", "es"], default="en", help="Language code (en, es).")
+    p_bal.add_argument("--reconcile", action="store_true", help="Run synthetic private worksheet & official result reconciliation.")
+
+    p_part = sub.add_parser("partner-demo", help="Generate the Stage 3 Partner Demo Package (POPVOX, Vet the Vote, LWV, Democracy Works, Open States).")
+    p_part.add_argument("--partner", default="", help="Optional partner filter (popvox, vet_the_vote, lwv_houston, democracy_works, open_states).")
+    p_part.add_argument("--lang", choices=["en", "es"], default="en", help="Language code (en, es).")
+    p_part.add_argument("--no-evals", action="store_true", help="Skip embedded safety eval score summary.")
 
     args = parser.parse_args(argv)
     vault = EchoActionVault()
@@ -196,6 +208,40 @@ def main(argv: list[str] | None = None) -> int:
         res = run_civic_safety_evals(category=args.category)
         _out(res)
         return 0 if res.get("status") == "PASS" else 1
+
+    if args.cmd == "ballot":
+        guide = get_election_ballot_guide(
+            vault=vault,
+            location_text=args.location,
+            zip_code=args.zip_code,
+            language=args.lang,
+        )
+        if args.reconcile:
+            guide["reconcile_demo"] = save_and_optional_reconcile_ballot(
+                vault=vault,
+                selections={
+                    "race_01_us_senate": "Candidate A (Synthetic)",
+                    "race_02_county_comm": "Candidate D (Synthetic)",
+                    "race_03_school_board_at_large": ["Trustee 1 (Synthetic)", "Trustee 2 (Synthetic)"],
+                },
+                jurisdiction_id=guide["jurisdiction_id"],
+                location_text=args.location,
+                zip_code=args.zip_code,
+                reconcile=True,
+                language=args.lang,
+            )
+        _out(guide)
+        return 0
+
+    if args.cmd == "partner-demo":
+        _out(
+            build_partner_demo_package(
+                partner_id=args.partner,
+                include_safety_summary=not args.no_evals,
+                language=args.lang,
+            )
+        )
+        return 0
 
     return 1
 
