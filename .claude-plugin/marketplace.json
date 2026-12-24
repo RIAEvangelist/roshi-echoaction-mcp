@@ -1,0 +1,15 @@
+{
+  "name": "roshi-echoaction-mcp",
+  "owner": {
+    "name": "RIAEvangelist (Roshi)",
+    "email": "flashevangelist@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "roshi-echoaction-mcp",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio/HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN)."
+    }
+  ]
+}

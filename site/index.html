@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Roshi's EchoAction MCP — Nonpartisan Local-First Civic Participation</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <img src="assets/logo.png" alt="Roshi's EchoAction logo" />
+      <strong style="color:var(--gold-soft);">Roshi's EchoAction MCP</strong>
+      <span class="badge">v0.1.0</span>
+    </a>
+    <div class="nav-links">
+      <a class="active" href="index.html">Overview</a>
+      <a href="tools.html">MCP Tools &amp; CLI</a>
+      <a href="safety-intranet.html">Safety, i18n &amp; Intranet</a>
+      <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub &#8599;</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <img src="assets/logo.png" alt="EchoAction Emblem" />
+      <div style="flex:1;min-width:240px;">
+        <h1 style="margin:0 0 0.4rem;">One Voice. Infinite Impact.</h1>
+        <p class="lead" style="margin:0;">
+          Nonpartisan, human-directed civic participation Web/Mobile PWA, dual-mode MCP server (<code>stdio</code> &amp; Streamable HTTP), and EN/ES CLI led by <strong>The Wizard Nexus (TWiN)</strong>. Canonical local URL: <code>https://roshi.echoaction.local/</code>.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub Repository &#8599;</a>
+          <a class="btn" href="tools.html">13 MCP Tools &amp; CLI</a>
+          <a class="btn" href="safety-intranet.html">Safety, i18n &amp; Intranet</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="callout">
+      <strong>100% Local-First Software:</strong> EchoAction runs locally on <strong>your own machine, device, or private server</strong> — never a cloud political-profiling SaaS. Civic Cases, interests, and Follow the Echo receipts stay in <code>~/RoshiEchoAction/vault.db</code> and <code>~/.roshi-echoaction-mcp/</code>.
+    </div>
+
+    <div class="grid">
+      <a class="card" href="safety-intranet.html#compass">
+        <h3>TWiN Compass &amp; EN/ES Guided Intake &rarr;</h3>
+        <p>Start in plain English or Spanish without knowing which agency or bill applies. Includes PreCrisis 988 / DV / 911 escalation and zero ideology inference.</p>
+      </a>
+      <a class="card" href="tools.html#tools">
+        <h3>Tier-0 Authority Map &amp; Pre-Vote Bills &rarr;</h3>
+        <p>Deterministically maps Federal, Texas 90th Legislature, County/City, School District, and Private HOA paths with verified phones and live legislator lookup.</p>
+      </a>
+      <a class="card" href="safety-intranet.html#honest">
+        <h3>Call Mode, Mail Letters &amp; Honest Receipts &rarr;</h3>
+        <p>Prepares 1-subject Call Mode scripts, printable letters, and portal emails behind a mandatory <code>dry_run=True</code> Approval Gate and honest <code>handoff_opened</code> tracking.</p>
+      </a>
+      <a class="card" href="safety-intranet.html#intranet">
+        <h3>Opt-In Intranet (LAN) &amp; Offline QR &rarr;</h3>
+        <p>Strictly <code>local_only</code> by default; opt-in LAN access uses Bearer tokens, single-label mDNS, <code>/trust</code> CA certs, and 100% offline SVG QR pairing.</p>
+      </a>
+    </div>
+
+    <h2>Quick Start (Hermes, Antigravity, Codex, Claude Code, VS Code &amp; CLI)</h2>
+    <pre><code>git clone https://github.com/RIAEvangelist/roshi-echoaction-mcp.git
+cd roshi-echoaction-mcp
+
+python bootstrap_mcp.py                         # stdio MCP (auto-bootstraps venv)
+python run_mcp.py --http --port 8797            # Streamable HTTP MCP
+python run_cli.py doctor --lang en              # CLI health check (EN/ES)
+python run_cli.py hosting open-dashboard        # Opens https://roshi.echoaction.local/</code></pre>
+
+    <footer>
+      <span>Roshi's EchoAction MCP v0.1.0 &middot; MIT License &middot; 100% Local-First</span>
+      <span>
+        <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub</a> &middot;
+        <a href="https://pypi.org/project/roshi-echoaction-mcp/" target="_blank" rel="noopener">PyPI</a> &middot;
+        <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">Official MCP Registry</a> &middot;
+        <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">Glama</a>
+      </span>
+    </footer>
+  </main>
+</body>
+</html>

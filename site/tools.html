@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>13 MCP Tools, Dual-Mode Transport &amp; CLI — Roshi's EchoAction MCP</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <img src="assets/logo.png" alt="Roshi's EchoAction logo" />
+      <strong style="color:var(--gold-soft);">Roshi's EchoAction MCP</strong>
+      <span class="badge">v0.1.0</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a class="active" href="tools.html">MCP Tools &amp; CLI</a>
+      <a href="safety-intranet.html">Safety, i18n &amp; Intranet</a>
+      <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub &#8599;</a>
+    </div>
+  </nav>
+
+  <main>
+    <h1>13 MCP Tools, Dual-Mode Transport &amp; CLI</h1>
+    <p class="lead">Works 100% locally with <strong>Hermes</strong>, <strong>Antigravity</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>OpenClaw</strong>, <strong>goose</strong>, <strong>Cline</strong>, <strong>VS Code</strong>, and standalone EN/ES CLI scripts. Canonical PWA URL: <code>https://roshi.echoaction.local/</code> (port <code>8796</code>, <code>auto_start=False</code>).</p>
+
+    <section class="card" style="margin-bottom:1rem;">
+      <h2 style="margin-top:0;">Dual-Mode MCP Configuration (<code>stdio</code> &amp; Streamable HTTP)</h2>
+      <pre><code>{
+  "mcpServers": {
+    "roshi-echoaction-mcp": {
+      "command": "python",
+      "args": ["bootstrap_mcp.py"]
+    }
+  }
+}</code></pre>
+      <p style="color:var(--muted);font-size:0.9rem;margin:0.5rem 0 0;">For Streamable HTTP or SSE clients, launch <code>python run_mcp.py --http --host 127.0.0.1 --port 8797</code> (or <code>--transport sse</code>).</p>
+    </section>
+
+    <section class="card" style="margin-bottom:1rem;">
+      <h2 style="margin-top:0;">CLI Quickstart (EN / ES)</h2>
+      <pre><code>python run_cli.py doctor --lang en
+python run_cli.py talk "Neighborhood flooding in Houston" --location "Houston, TX" --lang es
+python run_cli.py route "Veterans mental health care" --location "Conroe, TX" --lang en
+python run_cli.py compose &lt;case_id&gt; --channel phone_call --lang es
+python run_cli.py privacy lock
+python run_cli.py hosting status</code></pre>
+    </section>
+
+    <section id="tools" class="card">
+      <h2 style="margin-top:0;">All 13 MCP Tools</h2>
+      <table>
+        <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>echoaction_doctor</code></td><td>Inspect local vault, TWiN Compass, hosting exposure, connectors, EN/ES i18n, and sibling Roshi MCPs</td></tr>
+          <tr><td><code>manage_hosting</code></td><td>Control <code>local_only</code> (default) vs opt-in <code>intranet</code>, token rotation, and local daemon start/stop</td></tr>
+          <tr><td><code>open_dashboard</code></td><td>Start local daemon and open <code>https://roshi.echoaction.local/</code> as a standalone desktop PWA</td></tr>
+          <tr><td><code>manage_profile</code></td><td>Read or update explicit user-owned Civic Values &amp; Contact Profile (never infers ideology)</td></tr>
+          <tr><td><code>manage_privacy_policy</code></td><td>Inspect or lock privacy policy (<code>unmute</code>/<code>unlock</code> blocked when locked; unlock is CLI-only)</td></tr>
+          <tr><td><code>manage_watchlist</code></td><td>Manage explicit user-chosen civic watchlist topics</td></tr>
+          <tr><td><code>start_guided_civic_conversation</code></td><td>Step 1 guided intake (EN/ES) inside TWiN Compass + PreCrisis guardrails; opens a Civic Case</td></tr>
+          <tr><td><code>resolve_authority_map</code></td><td>Tier-0 deterministic jurisdiction lookup, verified contacts, pre-vote bills, and communities</td></tr>
+          <tr><td><code>lookup_my_legislators</code></td><td>Resolve U.S. House, U.S. Senate, and Texas Legislators from ZIP, street address, or profile</td></tr>
+          <tr><td><code>compose_civic_action_draft</code></td><td>Prepare voice-preserving Call Mode scripts, printable mail letters, or emails (<code>drafted</code> state)</td></tr>
+          <tr><td><code>approve_action_handoff</code></td><td>Defaults to <code>dry_run=True</code> preview; explicit ack opens handoff honestly as <code>handoff_opened</code></td></tr>
+          <tr><td><code>list_civic_cases</code> / <code>get_civic_case</code></td><td>Full-text SQLite FTS5 search and full case inspection</td></tr>
+          <tr><td><code>record_follow_the_echo_update</code> / <code>export_civic_case</code> / <code>report_source_error</code> / <code>get_civic_digest</code> / <code>get_election_reference_fixture</code></td><td>Follow the Echo honest state transitions, SHA-256 exports, factual corrections, bill digest, and synthetic election fixture</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <span>Roshi's EchoAction MCP v0.1.0 &middot; MIT License &middot; 100% Local-First</span>
+      <span><a href="index.html">Overview</a> &middot; <a href="safety-intranet.html">Safety, i18n &amp; Intranet</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub Repository</a></span>
+    </footer>
+  </main>
+</body>
+</html>

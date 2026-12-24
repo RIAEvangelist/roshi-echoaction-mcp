@@ -1,0 +1,32 @@
+{
+  "name": "roshi-echoaction-mcp",
+  "displayName": "Roshi's EchoAction MCP",
+  "version": "0.1.0",
+  "description": "Roshi's EchoAction — Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio/HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN).",
+  "canonical_url": "https://roshi.echoaction.local/",
+  "author": {
+    "name": "The Wizard Nexus (TWiN) — Johanna Zollmann & Brandon (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-echoaction-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-echoaction-mcp",
+  "logo": "assets/logo.png",
+  "daemon": {
+    "port": 8796,
+    "hostname": "roshi.echoaction.local",
+    "health_path": "/api/v1/health",
+    "auto_start": false,
+    "args": ["-m", "echoaction_mcp.cli", "hosting", "serve", "--port", "8796"]
+  },
+  "mcpServers": {
+    "roshi-echoaction-mcp": {
+      "command": "python",
+      "args": ["bootstrap_mcp.py"]
+    }
+  },
+  "suggestedPrompts": [
+    "Help me figure out who actually handles neighborhood flooding in Houston and prepare a 5-minute phone call script",
+    "Open Roshi's EchoAction local PWA dashboard at https://roshi.echoaction.local/",
+    "Look up my federal and Texas state representatives for ZIP 77084 and check upcoming pre-vote bills"
+  ]
+}

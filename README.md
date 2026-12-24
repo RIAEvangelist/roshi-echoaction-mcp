@@ -1,35 +1,54 @@
 <!-- mcp-name: io.github.RIAEvangelist/roshi-echoaction-mcp -->
 
 <div align="center">
-  <img src="assets/logo.png" alt="EchoAction Logo" width="160" />
-  <h1>Roshi's EchoAction — Civic Participation App & MCP</h1>
-  <p><strong>One Voice. Infinite Impact.</strong> Nonpartisan, human-directed civic participation infrastructure led by <strong>The Wizard Nexus (TWiN)</strong>.</p>
+  <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/">
+    <img src="assets/logo.png" alt="Roshi's EchoAction Logo" width="180" />
+  </a>
+  <h1>Roshi's EchoAction MCP</h1>
+  <p><strong>One Voice. Infinite Impact.</strong> Nonpartisan, human-directed civic participation Web/Mobile PWA, dual-mode MCP server (<code>stdio</code> &amp; Streamable HTTP), and EN/ES CLI led by <strong>The Wizard Nexus (TWiN)</strong>.</p>
+  <p>
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/">Documentation Site</a> &middot;
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/tools.html">MCP Tools &amp; CLI</a> &middot;
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/safety-intranet.html">TWiN Compass &amp; Intranet</a> &middot;
+    <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp">GitHub Repository</a>
+  </p>
   <p>
     <img src="https://img.shields.io/badge/version-0.1.0-d4a853" alt="Version 0.1.0" />
     <img src="https://img.shields.io/badge/python-%3E%3D3.10-38bdf8" alt="Python 3.10+" />
-    <img src="https://img.shields.io/badge/MCP-stdio%20%7C%20CLI%20%7C%20PWA-14b8a6" alt="MCP + CLI + PWA" />
+    <img src="https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP%20%7C%20CLI%20%7C%20PWA-14b8a6" alt="MCP + HTTP + CLI + PWA" />
+    <img src="https://img.shields.io/badge/i18n-EN%20%7C%20ES-d4a853" alt="EN / ES i18n" />
     <img src="https://img.shields.io/badge/hosts-Hermes%20%7C%20Antigravity%20%7C%20Codex%20%7C%20Claude%20%7C%20VS%20Code-0f1b2e" alt="Multi-AI Hosts" />
     <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-334155" alt="Cross-Platform" />
     <img src="https://img.shields.io/badge/license-MIT-34d399" alt="MIT License" />
   </p>
+  <p>
+    <strong>Available On:</strong>
+    <a href="https://pypi.org/project/roshi-echoaction-mcp/">PyPI</a> &middot;
+    <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-echoaction-mcp">Official MCP Registry</a> &middot;
+    <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-echoaction-mcp">Glama Directory</a>
+  </p>
 </div>
 
-> **Local-First Notice:** EchoAction is designed to be **installed and run locally on your own machine, device, or private server** — never a cloud political-profiling SaaS. Your Civic Cases, interests, receipts, and optional election memory stay on hardware you control (`~/RoshiEchoAction/vault.db`). Optional Intranet (LAN) hosting is strictly opt-in and Bearer-token protected.
+> **Local-First Notice:** EchoAction is designed to be **installed and run locally on your own machine, device, or private server** — never a cloud political-profiling SaaS. Your Civic Cases, interests, receipts, and optional election memory stay on hardware you control (`~/RoshiEchoAction/vault.db` and `~/.roshi-echoaction-mcp/`). Optional Intranet (LAN) hosting is strictly opt-in, Bearer-token protected, and pairs via 100% offline SVG QR codes (`#pair=...` → `HttpOnly` cookie).
 
-## What EchoAction v1 Does
-- **Step 1 — Guided Conversation inside TWiN Compass Guardrails:** Start with what you care about in plain language (text or voice, EN/ES). TWiN Compass preserves human agency, nonpartisanship, source provenance, and immediate PreCrisis safety escalation.
-- **Tier-0 Jurisdiction & Authority Map:** Deterministically identifies which public body (Federal, Texas 90th Legislature, Harris/Houston, Montgomery/Conroe, School District, or Private HOA) actually has authority — with verified phone numbers, mailing addresses, and official portals.
-- **Pre-Vote Bill Awareness & Local-to-National Communities:** Surfaces active bills before fateful votes and helps you find local or national nonpartisan communities working on the same issue (without ever sharing your private profile).
-- **Voice-Preserving Action Hub + Launch-Blocking Approval Gate:** Prepares **Phone Call Scripts (Call Mode front & center)**, **Printable Formal Letters to Mail**, and **Personalized Emails** — requiring explicit review of recipient, wording, sourced facts, PII, and public-record warnings before handoff.
+## What EchoAction v0.1.0 Does
+- **Step 1 — Guided Conversation inside TWiN Compass Guardrails (EN / ES):** Start with what you care about in plain language (text or voice, English &amp; Spanish). TWiN Compass preserves human agency, nonpartisanship, source provenance, and immediate PreCrisis safety escalation (`988` / Domestic Violence Hotline / `911`).
+- **Tier-0 Jurisdiction & Authority Map:** Deterministically identifies which public body (Federal, Texas 90th Legislature, Harris/Houston, Montgomery/Conroe, School District, or Private HOA) actually has authority — with verified phone numbers, mailing addresses, and live constituent legislator lookups.
+- **Pre-Vote Bill Awareness & Local-to-National Communities:** Surfaces active bills before fateful votes and helps you connect with nonpartisan communities working on the same issue (without ever sharing your private profile; permanently excludes Combined Arms).
+- **Voice-Preserving Action Hub + Launch-Blocking Approval Gate:** Prepares **Phone Call Scripts (1-subject Call Mode checklist front &amp; center)**, **Printable Formal Letters to Mail**, and **Personalized Emails** — requiring explicit `dry_run=True` preview and human acknowledgment before opening any handoff.
 - **Follow the Echo Accountability Ledger:** Honest execution states (`handoff_opened` never falsely marked submitted; `acknowledged` never auto-closes a case), commitment tracking, `Report an Error` corrections, and full Markdown/JSON export or wipe.
-- **Dual-Mode App + MCP + CLI:** Launch the standalone desktop/mobile PWA at `https://roshi.echoaction.local/` OR connect from **Hermes, OpenClaw, goose, Cline, Continue, VS Code, Antigravity, Codex, or Claude Code**.
+- **Dual-Mode MCP (`stdio` &amp; Streamable HTTP) + CLI + Local PWA:** Launch the standalone dark-gold desktop/mobile PWA at [`https://roshi.echoaction.local/`](https://roshi.echoaction.local/) (port `8796`, `auto_start=False`) OR connect from **Hermes, OpenClaw, goose, Cline, Continue, VS Code, Antigravity, Codex, or Claude Code**.
 
 ## Quick Start
 ```bash
 # Run MCP stdio server (zero-touch bootstrap)
 python bootstrap_mcp.py
 
-# Or run the standalone CLI & local desktop PWA
-python -m echoaction_mcp.cli doctor
-python -m echoaction_mcp.cli hosting open-dashboard
+# Or run dual-mode Streamable HTTP MCP server
+python run_mcp.py --http --host 127.0.0.1 --port 8797
+
+# Or run the standalone EN/ES CLI & local desktop PWA
+python run_cli.py doctor --lang en
+python run_cli.py talk "Street flooding in Houston" --lang es
+python run_cli.py hosting open-dashboard
 ```

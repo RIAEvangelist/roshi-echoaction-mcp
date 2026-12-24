@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TWiN Compass Safety, EN/ES i18n &amp; Intranet — Roshi's EchoAction MCP</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <img src="assets/logo.png" alt="Roshi's EchoAction logo" />
+      <strong style="color:var(--gold-soft);">Roshi's EchoAction MCP</strong>
+      <span class="badge">v0.1.0</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="tools.html">MCP Tools &amp; CLI</a>
+      <a class="active" href="safety-intranet.html">Safety, i18n &amp; Intranet</a>
+      <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub &#8599;</a>
+    </div>
+  </nav>
+
+  <main>
+    <h1>TWiN Compass Safety, EN/ES i18n &amp; Intranet Hosting</h1>
+    <p class="lead">Built around human agency, honest execution tracking, multilingual parity, and strict local-first privacy.</p>
+
+    <section id="compass" class="card" style="margin-bottom:1rem;">
+      <h2 style="margin-top:0;">TWiN Compass Ethical Floor &amp; PreCrisis Boundary</h2>
+      <ul>
+        <li><strong>PreCrisis Immediate Safety Escalation:</strong> Self-harm, suicide, domestic violence, or imminent-danger disclosures pause civic drafting immediately, suppress location logging, and surface <code>988</code>, the National Domestic Violence Hotline, and <code>911</code>.</li>
+        <li><strong>Nonpartisan Agency:</strong> Never tells users who to vote for or infers hidden political ideology; legitimate controversial policy advocacy is never blocked.</li>
+        <li><strong>Permanent Partner Exclusion &amp; CLI-Locked Privacy:</strong> Permanently excludes <em>Combined Arms</em>; locked privacy policies block weakening via MCP and unlock only via <code>roshi-echoaction-cli privacy unlock</code>.</li>
+      </ul>
+    </section>
+
+    <section id="honest" class="card" style="margin-bottom:1rem;">
+      <h2 style="margin-top:0;">Honest Execution States &amp; EN/ES i18n Parity</h2>
+      <ul>
+        <li><strong>Mandatory <code>dry_run=True</code> Preview:</strong> <code>approve_action_handoff</code> previews recipient, wording, sourced facts, and public-record warnings first.</li>
+        <li><strong>Never Falsely Marked Submitted:</strong> Opening a portal, dialer, or printable letter sets <code>handoff_opened</code>; automated acknowledgments (<code>acknowledged</code>) never auto-close a Civic Case.</li>
+        <li><strong>Full English &amp; Spanish (EN / ES) Parity:</strong> Matching <code>I18N["en"]</code> and <code>I18N["es"]</code> strings across the Studio UI, CLI flags (<code>--lang en|es</code>), and MCP intake/draft tools.</li>
+      </ul>
+    </section>
+
+    <section id="intranet" class="card">
+      <h2 style="margin-top:0;">Opt-In Intranet (LAN) Access — Offline QR, mDNS &amp; <code>/trust</code> CA</h2>
+      <ul>
+        <li><strong>Local-Only by Default:</strong> Bound strictly to <code>127.0.0.1</code> behind <code>https://roshi.echoaction.local/</code> (port <code>8796</code>, <code>auto_start=False</code>) until you opt into Intranet mode.</li>
+        <li><strong>100% Offline SVG QR &amp; Hash-Fragment Pairing:</strong> Loopback-only <code>/api/v1/hosting/share</code> renders pure-Python ISO/IEC 18004 SVG QR codes with <code>#pair=&lt;token&gt;</code> links that exchange cleanly for an <code>HttpOnly; SameSite=Lax</code> HMAC session cookie via <code>POST /api/v1/hosting/session</code>.</li>
+        <li><strong>Single-Label mDNS &amp; <code>/trust</code> CA Onboarding:</strong> Supports <code>http://&lt;machine&gt;-roshi-echoaction.local/</code>, LAN IP fallback, Bearer token rotation, and automatic open-port fallback.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Roshi's EchoAction MCP v0.1.0 &middot; MIT License &middot; 100% Local-First</span>
+      <span><a href="index.html">Overview</a> &middot; <a href="tools.html">MCP Tools &amp; CLI</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub Repository</a></span>
+    </footer>
+  </main>
+</body>
+</html>

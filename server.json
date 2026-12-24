@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.RIAEvangelist/roshi-echoaction-mcp",
+  "title": "Roshi's EchoAction MCP",
+  "description": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio/HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN).",
+  "version": "0.1.0",
+  "websiteUrl": "https://riaevangelist.github.io/roshi-echoaction-mcp/",
+  "repository": {
+    "url": "https://github.com/RIAEvangelist/roshi-echoaction-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "roshi-echoaction-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

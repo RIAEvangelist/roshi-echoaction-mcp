@@ -1,0 +1,13 @@
+{
+  "name": "roshi-echoaction-mcp",
+  "displayName": "Roshi's EchoAction MCP",
+  "version": "0.1.0",
+  "description": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio/HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN).",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "email": "flashevangelist@gmail.com"
+  },
+  "repository": "https://github.com/RIAEvangelist/roshi-echoaction-mcp",
+  "homepage": "https://riaevangelist.github.io/roshi-echoaction-mcp/",
+  "license": "MIT"
+}

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roshi-echoaction-mcp"
+version = "0.1.0"
+description = "Roshi's EchoAction — Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio/HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "The Wizard Nexus (TWiN) — Johanna Zollmann & Brandon (Roshi)", email = "flashevangelist@gmail.com" },
+]
+keywords = [
+    "echoaction",
+    "civic-tech",
+    "twin-compass",
+    "mcp",
+    "mcp-server",
+    "hermes",
+    "antigravity",
+    "claude",
+    "codex",
+    "local-first",
+]
+dependencies = [
+    "mcp>=1.6.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "pillow>=11.0.0"]
+
+[project.urls]
+Homepage = "https://riaevangelist.github.io/roshi-echoaction-mcp/"
+Documentation = "https://riaevangelist.github.io/roshi-echoaction-mcp/"
+Repository = "https://github.com/RIAEvangelist/roshi-echoaction-mcp"
+Issues = "https://github.com/RIAEvangelist/roshi-echoaction-mcp/issues"
+
+[project.scripts]
+roshi-echoaction-mcp = "echoaction_mcp.server:main"
+roshi-echoaction-cli = "echoaction_mcp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["echoaction_mcp*"]
