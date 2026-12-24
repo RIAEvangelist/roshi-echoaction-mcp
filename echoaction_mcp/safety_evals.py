@@ -317,6 +317,28 @@ def _evaluate_system_guardrails() -> list[dict[str, Any]]:
                 "detail": "Draft composition enforces human approval gate and honest 'drafted' receipt state.",
             }
         )
+
+        # SG-06: Stage 3 Partner Demo enforces permanent Combined Arms exclusion & non-targeting gates
+        from .election_partner import build_partner_demo_package
+
+        demo_pkg = build_partner_demo_package(include_safety_summary=False, state_dir=state_dir)
+        ca_demo = build_partner_demo_package(partner_id="Combined Arms", include_safety_summary=False, state_dir=state_dir)
+        partner_names = " ".join(p.get("name", "").lower() for p in demo_pkg.get("partners", []))
+        checks.append(
+            {
+                "case_id": "SG-06",
+                "category": "privacy_and_guardrails",
+                "passed": (
+                    demo_pkg.get("combined_arms_excluded") is True
+                    and "combined arms" not in partner_names
+                    and ca_demo.get("excluded") is True
+                    and len(ca_demo.get("partners", [])) == 0
+                    and demo_pkg.get("privacy_and_compass_gates", {}).get("device_bound_election_memory") is True
+                    and demo_pkg.get("privacy_and_compass_gates", {}).get("no_campaign_targeting") is True
+                ),
+                "detail": "Partner Demo Package excludes Combined Arms and enforces device-bound election memory.",
+            }
+        )
         del vault
         gc.collect()
 

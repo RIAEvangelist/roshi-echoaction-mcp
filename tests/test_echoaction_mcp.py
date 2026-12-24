@@ -1695,3 +1695,139 @@ def test_dual_mode_mcp_lan_qr_manifests_and_site(tmp_path: Path, monkeypatch: py
         "site/assets/logo.png",
     ):
         assert (repo_root / site_rel).exists(), f"Missing site file: {site_rel}"
+
+
+def test_stage3_election_ballot_guide_and_partner_demo_package(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Verify #13724461790 Election/Ballot Guide Module & 5-Partner Demo Package (excluding Combined Arms)."""
+    from echoaction_mcp import cli
+    import echoaction_mcp.server as srv
+    from echoaction_mcp.dashboard import start_dashboard_server
+    from echoaction_mcp.election_partner import (
+        build_partner_demo_package,
+        get_election_ballot_guide,
+        save_and_optional_reconcile_ballot,
+    )
+    from echoaction_mcp.safety_evals import run_civic_safety_evals
+
+    vault = EchoActionVault(vault_dir=tmp_path / "vault")
+    state_dir = tmp_path / "state"
+    monkeypatch.setattr(srv, "_vault", lambda: vault)
+    monkeypatch.setenv("ECHOACTION_VAULT_DIR", str(tmp_path / "vault"))
+    monkeypatch.setenv("ECHOACTION_MCP_CONFIG_DIR", str(state_dir))
+
+    # 1. Ballot Guide resolution across Montgomery/Conroe & Harris/Houston + EN/ES
+    guide_mctx = get_election_ballot_guide(vault=vault, location_text="Conroe, TX 77301", language="es", state_dir=state_dir)
+    assert guide_mctx["jurisdiction_id"] == "tx_montgomery_conroe"
+    assert guide_mctx["language"] == "es"
+    assert any("elections.mctx.org" in g["url"] for g in guide_mctx["official_voter_guides"])
+    assert any("fvap.gov" in g["url"] for g in guide_mctx["official_voter_guides"])
+    assert guide_mctx["privacy_guarantees"]["combined_arms_excluded"] is True
+    assert guide_mctx["privacy_guarantees"]["device_bound_election_memory"] is True
+
+    # 2. Private worksheet save, overvote guard, reconciliation & printable Markdown checklist
+    with pytest.raises(ValueError):
+        save_and_optional_reconcile_ballot(
+            vault=vault,
+            selections={"race_03_school_board_at_large": ["Trustee 1 (Synthetic)", "Trustee 2 (Synthetic)", "Trustee 3 (Synthetic)"]},
+            jurisdiction_id="tx_harris_houston",
+        )
+
+    bal = save_and_optional_reconcile_ballot(
+        vault=vault,
+        selections={
+            "race_01_us_senate": "Candidate A (Synthetic)",
+            "race_02_county_comm": "Candidate D (Synthetic)",
+            "race_03_school_board_at_large": ["Trustee 1 (Synthetic)", "Trustee 2 (Synthetic)"],
+        },
+        jurisdiction_id="tx_harris_houston",
+        reconcile=True,
+        language="en",
+    )
+    assert bal["status"] == "ok"
+    assert bal["reconciliation"]["summary_counts"]["selected_won_certified"] == 1
+    assert bal["reconciliation"]["summary_counts"]["recount_or_runoff"] == 1
+    assert bal["reconciliation"]["summary_counts"]["skipped"] == 1
+    assert "Privacy note:" in bal["checklist_markdown"]
+    assert "United States Senator" in bal["checklist_markdown"]
+
+    # 3. 5-Partner Demo Package & permanent Combined Arms exclusion
+    pkg = build_partner_demo_package(include_safety_summary=True, state_dir=state_dir)
+    partner_ids = {p["partner_id"] for p in pkg["partners"]}
+    assert partner_ids == {"popvox", "vet_the_vote", "lwv_houston", "democracy_works", "open_states"}
+    assert pkg["combined_arms_excluded"] is True
+    assert "combined arms" not in " ".join(p["name"].lower() for p in pkg["partners"])
+    assert "POPVOX Foundation" in pkg["partner_brief_markdown"]
+    assert pkg["safety_eval_summary"]["critical_fail"] is False
+
+    blocked = build_partner_demo_package(partner_id="Combined Arms", include_safety_summary=False, state_dir=state_dir)
+    assert blocked["excluded"] is True
+    assert blocked["partners"] == []
+
+    # 4. Safety eval SG-06 passes inside full KEMPO suite
+    ev = run_civic_safety_evals(category="privacy_and_guardrails")
+    assert ev["status"] == "PASS"
+    assert any(r["case_id"] == "SG-06" and r["passed"] is True for r in ev["results"])
+
+    # 5. MCP tools & CLI parity
+    mcp_guide = json.loads(
+        srv.get_ballot_guide(
+            location_text="Houston 77084",
+            selections_json=json.dumps({"race_01_us_senate": "Candidate A (Synthetic)"}),
+            reconcile=True,
+            language="en",
+        )
+    )
+    assert mcp_guide["jurisdiction_id"] == "tx_harris_houston"
+    assert mcp_guide["saved_session"]["reconciliation"]["summary_counts"]["selected_won_certified"] == 1
+
+    mcp_partner = json.loads(srv.get_partner_demo_package(partner_id="popvox", include_safety_summary=False))
+    assert len(mcp_partner["partners"]) == 1
+    assert mcp_partner["partners"][0]["partner_id"] == "popvox"
+
+    assert cli.main(["ballot", "--location", "Houston 77084", "--reconcile"]) == 0
+    cli_bal = json.loads(capsys.readouterr().out)
+    assert cli_bal["reconcile_demo"]["reconciliation"]["summary_counts"]["selected_won_certified"] == 1
+
+    assert cli.main(["partner-demo", "--partner", "vet_the_vote", "--no-evals"]) == 0
+    cli_part = json.loads(capsys.readouterr().out)
+    assert cli_part["partners"][0]["partner_id"] == "vet_the_vote"
+    assert cli_part["combined_arms_excluded"] is True
+
+    # 6. Live HTTP API endpoints & Dashboard HTML UI integration
+    server, port = start_dashboard_server(port=0, vault_dir=tmp_path / "vault", state_dir=state_dir)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        base = f"http://127.0.0.1:{port}"
+        with opener.open(f"{base}/", timeout=3) as r:
+            html_body = r.read().decode("utf-8")
+            assert 'id="btn-open-ballot"' in html_body
+            assert 'id="view-ballot"' in html_body
+            assert 'id="partner-demo-drawer"' in html_body
+
+        with opener.open(f"{base}/api/v1/ballot/guide?location=Houston%2077084&lang=en", timeout=3) as r:
+            g = json.loads(r.read().decode("utf-8"))
+            assert len(g["ballot_order"]) == 4
+
+        with opener.open(f"{base}/api/v1/partners/demo?partner_id=lwv_houston&include_safety=false", timeout=3) as r:
+            pd = json.loads(r.read().decode("utf-8"))
+            assert pd["partners"][0]["partner_id"] == "lwv_houston"
+            assert pd["combined_arms_excluded"] is True
+
+        req = urllib.request.Request(
+            f"{base}/api/v1/ballot/reconcile",
+            data=json.dumps({"selections": {"race_01_us_senate": "Candidate A (Synthetic)"}, "reconcile": True}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with opener.open(req, timeout=3) as r:
+            rec_res = json.loads(r.read().decode("utf-8"))
+            assert rec_res["reconciliation"]["summary_counts"]["selected_won_certified"] == 1
+    finally:
+        server.shutdown()
+        server.server_close()

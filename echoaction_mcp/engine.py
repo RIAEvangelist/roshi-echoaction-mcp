@@ -96,6 +96,12 @@ I18N: dict[str, dict[str, str]] = {
         "watch_input_label": "Add a civic topic or bill keyword to watch",
         "people_zip_label": "ZIP code or street address for representative lookup",
         "people_filter_label": "Filter civic organizations by topic",
+        "nav_ballot": "Ballot Guide",
+        "ballot_heading": "Nonpartisan Ballot Guide & Partner Demo",
+        "ballot_subtitle": "Review offices in official ballot order, understand what each office controls, and keep personal ballot notes strictly on your device.",
+        "ballot_save_btn": "Save Notes & Reconcile Official Results",
+        "ballot_download_btn": "Download Device Checklist (.md)",
+        "partner_demo_heading": "Partner Demo Package (POPVOX, Vet the Vote, LWV, Democracy Works, Open States)",
     },
     "es": {
         "app_tagline": "Una Voz. Impacto Infinito. — Entender, Dirigir, Preparar y Dar Seguimiento.",
@@ -155,6 +161,12 @@ I18N: dict[str, dict[str, str]] = {
         "watch_input_label": "Agregar un tema cívico para vigilar",
         "people_zip_label": "Código postal o dirección para buscar representantes",
         "people_filter_label": "Filtrar organizaciones cívicas por tema",
+        "nav_ballot": "Guía Electoral",
+        "ballot_heading": "Guía Electoral No Partidista y Demo de Aliados",
+        "ballot_subtitle": "Revisa los cargos en orden oficial de boleta, comprende qué decide cada puesto y guarda tus notas solo en tu dispositivo.",
+        "ballot_save_btn": "Guardar Notas y Conciliar Resultados",
+        "ballot_download_btn": "Descargar Lista Local (.md)",
+        "partner_demo_heading": "Paquete Demo de Aliados (POPVOX, Vet the Vote, LWV, Democracy Works, Open States)",
     },
 }
 

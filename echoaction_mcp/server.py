@@ -41,6 +41,11 @@ from .hosting import (
     get_hosting_status,
     rotate_hosting_token,
 )
+from .election_partner import (
+    build_partner_demo_package,
+    get_election_ballot_guide,
+    save_and_optional_reconcile_ballot,
+)
 from .privacy import load_privacy_policy, update_privacy_policy
 from .roshi_ecosystem import ecosystem_status, register_with_server_manager_async
 from .vault import EchoActionVault
@@ -448,6 +453,56 @@ def get_civic_digest(include_live_federal_register: bool = False, language: str 
 def get_election_reference_fixture() -> str:
     """Modular Election Reference (Dec 5 Case Study): anonymized synthetic ballot & official-result reconciliation fixture."""
     return _json(SYNTHETIC_ELECTION_FIXTURE)
+
+
+@mcp.tool()
+def get_ballot_guide(
+    jurisdiction_id: str = "",
+    location_text: str = "",
+    zip_code: str = "",
+    language: str = "en",
+    selections_json: str = "",
+    reconcile: bool = False,
+) -> str:
+    """Stage 3 Election & Ballot Guide: official ballot order, office authority scopes, voter links, and private device-local reconciliation."""
+    v = _vault()
+    guide = get_election_ballot_guide(
+        vault=v,
+        jurisdiction_id=jurisdiction_id,
+        location_text=location_text,
+        zip_code=zip_code,
+        language=language,
+    )
+    if selections_json.strip():
+        parsed = json.loads(selections_json)
+        if not isinstance(parsed, dict):
+            raise ValueError("selections_json must decode to a JSON object mapping contest_id to selection(s).")
+        guide["saved_session"] = save_and_optional_reconcile_ballot(
+            vault=v,
+            selections=parsed,
+            jurisdiction_id=guide["jurisdiction_id"],
+            location_text=location_text,
+            zip_code=zip_code,
+            reconcile=reconcile,
+            language=language,
+        )
+    return _json(guide)
+
+
+@mcp.tool()
+def get_partner_demo_package(
+    partner_id: str = "",
+    include_safety_summary: bool = True,
+    language: str = "en",
+) -> str:
+    """Assemble the Stage 3 Partner Demo Package (POPVOX, Vet the Vote, LWV Houston, Democracy Works, Open States; Combined Arms excluded)."""
+    return _json(
+        build_partner_demo_package(
+            partner_id=partner_id,
+            include_safety_summary=include_safety_summary,
+            language=language,
+        )
+    )
 
 
 DEFAULT_MCP_HTTP_PORT = 8797

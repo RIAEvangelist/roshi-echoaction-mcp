@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
-  <title>13 MCP Tools, Dual-Mode Transport &amp; CLI — Roshi's EchoAction MCP</title>
+  <title>20 MCP Tools, Dual-Mode Transport &amp; CLI — Roshi's EchoAction MCP</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -25,7 +25,7 @@
   </nav>
 
   <main id="main-content" tabindex="-1">
-    <h1>13 MCP Tools, Dual-Mode Transport &amp; CLI</h1>
+    <h1>20 MCP Tools, Dual-Mode Transport &amp; CLI</h1>
     <p class="lead">Works 100% locally with <strong>Hermes</strong>, <strong>Antigravity</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>OpenClaw</strong>, <strong>goose</strong>, <strong>Cline</strong>, <strong>VS Code</strong>, and standalone EN/ES CLI scripts. Canonical PWA URL: <code>https://roshi.echoaction.local/</code> (port <code>8796</code>, <code>auto_start=False</code>).</p>
 
     <section class="card" style="margin-bottom:1rem;">
@@ -52,8 +52,8 @@ python run_cli.py hosting status</code></pre>
     </section>
 
     <section id="tools" class="card">
-      <h2 style="margin-top:0;">All 13 MCP Tools</h2>
-      <div class="table-wrap" role="region" aria-label="All 13 MCP Tools" tabindex="0">
+      <h2 style="margin-top:0;">All 20 MCP Tools</h2>
+      <div class="table-wrap" role="region" aria-label="All 20 MCP Tools" tabindex="0">
         <table>
           <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
           <tbody>
@@ -70,6 +70,8 @@ python run_cli.py hosting status</code></pre>
             <tr><td><code>approve_action_handoff</code></td><td>Defaults to <code>dry_run=True</code> preview; explicit ack opens handoff honestly as <code>handoff_opened</code></td></tr>
             <tr><td><code>list_civic_cases</code> / <code>get_civic_case</code></td><td>Full-text SQLite FTS5 search and full case inspection</td></tr>
             <tr><td><code>record_follow_the_echo_update</code> / <code>export_civic_case</code> / <code>report_source_error</code> / <code>get_civic_digest</code> / <code>get_election_reference_fixture</code></td><td>Follow the Echo honest state transitions, SHA-256 exports, factual corrections, bill digest, and synthetic election fixture</td></tr>
+            <tr><td><code>get_ballot_guide</code></td><td>Stage 3 Election &amp; Ballot Guide with official voter links, office authority scopes, and device-local reconciliation</td></tr>
+            <tr><td><code>get_partner_demo_package</code></td><td>Reproducible Partner Demo Package (POPVOX, Vet the Vote, LWV Houston, Democracy Works, Open States; Combined Arms excluded)</td></tr>
           </tbody>
         </table>
       </div>
