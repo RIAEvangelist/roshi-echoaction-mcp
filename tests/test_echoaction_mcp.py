@@ -1695,8 +1695,3 @@ def test_dual_mode_mcp_lan_qr_manifests_and_site(tmp_path: Path, monkeypatch: py
         "site/assets/logo.png",
     ):
         assert (repo_root / site_rel).exists(), f"Missing site file: {site_rel}"
-
-
-
-
-
