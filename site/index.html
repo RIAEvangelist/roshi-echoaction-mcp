@@ -7,28 +7,44 @@
   <title>Roshi's EchoAction MCP — Nonpartisan Local-First Civic Participation</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="i18n.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <nav>
-    <a class="nav-brand" href="index.html">
-      <img src="assets/logo.png" alt="Roshi's EchoAction logo" />
-      <strong style="color:var(--gold-soft);">Roshi's EchoAction MCP</strong>
-      <span class="badge">v0.1.0</span>
-    </a>
-    <div class="nav-links">
-      <a class="active" href="index.html">Overview</a>
-      <a href="tools.html">MCP Tools &amp; CLI</a>
-      <a href="safety-intranet.html">Safety, i18n &amp; Intranet</a>
-      <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub &#8599;</a>
-    </div>
-  </nav>
+  <a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+  <header role="banner">
+    <nav aria-label="Primary navigation">
+      <a class="nav-brand" href="index.html">
+        <img src="assets/logo.png" alt="Roshi's EchoAction logo" />
+        <strong style="color:var(--gold-soft);">Roshi's EchoAction MCP</strong>
+        <span class="badge">v0.1.0</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav-links" aria-label="Menu">&#9776; <span data-i18n="menuBtn">Menu</span></button>
+      <div id="primary-nav-links" class="nav-links">
+        <a class="active" aria-current="page" href="index.html" data-i18n="navOverview">Overview</a>
+        <a href="tools.html" data-i18n="navTools">MCP Tools &amp; CLI</a>
+        <a href="safety-intranet.html" data-i18n="navSafety">Safety, i18n &amp; Intranet</a>
+        <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener" data-i18n="navGithub">GitHub &#8599;</a>
+        <select id="site-lang-select" class="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="ar">العربية</option>
+          <option value="tl">Tagalog</option>
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+        </select>
+      </div>
+    </nav>
+  </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="hero">
+    <section class="hero" aria-labelledby="hero-title">
       <img src="assets/logo.png" alt="EchoAction Emblem" />
       <div style="flex:1;min-width:240px;">
-        <h1 style="margin:0 0 0.4rem;">One Voice. Infinite Impact.</h1>
+        <h1 id="hero-title" style="margin:0 0 0.4rem;" data-i18n="heroTitle">One Voice. Infinite Impact.</h1>
         <p class="lead" style="margin:0;">
           Nonpartisan, human-directed civic participation Web/Mobile PWA, dual-mode MCP server (<code>stdio</code> &amp; Streamable HTTP), and EN/ES CLI led by <strong>The Wizard Nexus (TWiN)</strong>. Canonical local URL: <code>https://roshi.echoaction.local/</code>.
         </p>
@@ -73,7 +89,7 @@ python run_mcp.py --http --port 8797            # Streamable HTTP MCP
 python run_cli.py doctor --lang en              # CLI health check (EN/ES)
 python run_cli.py hosting open-dashboard        # Opens https://roshi.echoaction.local/</code></pre>
 
-    <footer>
+    <footer role="contentinfo">
       <span>Roshi's EchoAction MCP v0.1.0 &middot; MIT License &middot; 100% Local-First</span>
       <span>
         <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp" target="_blank" rel="noopener">GitHub</a> &middot;

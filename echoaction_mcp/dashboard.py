@@ -50,12 +50,14 @@ from .desktop_app import (
     open_dashboard_app,
 )
 from .engine import (
+    RTL_LOCALES,
     build_action_strategy,
     build_relevance_digest,
     compose_civic_action,
     continue_share_conversation,
     converse_intake,
     get_i18n,
+    normalize_language,
     open_case_from_bill,
     resolve_constituent_legislators_for_context,
     resolve_receipt_portal_guidance,
@@ -294,8 +296,9 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                 return
 
             if is_html_page:
-                req_lang = "es" if (qs.get("lang") or ["en"])[0].strip().lower().startswith("es") else "en"
-                rendered = DASHBOARD_HTML.replace('<html lang="en">', f'<html lang="{req_lang}">', 1)
+                req_lang = normalize_language((qs.get("lang") or qs.get("hl") or ["en"])[0])
+                html_open = f'<html lang="{req_lang}" dir="rtl">' if req_lang in RTL_LOCALES else f'<html lang="{req_lang}">'
+                rendered = DASHBOARD_HTML.replace('<html lang="en">', html_open, 1)
                 self._send_bytes(rendered.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
@@ -321,8 +324,8 @@ def _make_handler(vault: EchoActionVault, state_dir: Path | None = None) -> type
                 return
 
             if path == "/api/v1/status":
-                lang_raw = (qs.get("lang") or ["en"])[0]
-                lang_norm = "es" if str(lang_raw).strip().lower().startswith("es") else "en"
+                lang_raw = (qs.get("lang") or qs.get("hl") or ["en"])[0]
+                lang_norm = normalize_language(str(lang_raw))
                 self._send_json(
                     {
                         "service": SERVICE_NAME,
@@ -944,21 +947,103 @@ LAN_LOGIN_HTML = r"""<!DOCTYPE html>
       body { padding: 0.85rem; }
       .box { padding: 1.35rem 1.1rem; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    .skip-link {
+      position: absolute; left: 0.75rem; top: -4rem; z-index: 9999;
+      padding: 0.65rem 1rem; min-height: 44px; border-radius: 10px;
+      background: #08101c; color: #f2cf83; border: 2px solid #38bdf8; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center;
+    }
+    .skip-link:focus { top: 0.75rem; }
+    .gate-lang-row { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+    .gate-lang-select { width: auto; min-height: 44px; margin-bottom: 0; font-size: 0.9rem; padding: 0.35rem 0.65rem; }
   </style>
 </head>
 <body>
+  <a id="login-skip" class="skip-link" href="#code">Skip to access form</a>
   <main class="box">
+    <div class="gate-lang-row">
+      <select id="login-lang" class="gate-lang-select" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="ar">العربية</option>
+        <option value="tl">Tagalog</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
+      </select>
+    </div>
     <img src="/assets/logo.png" alt="EchoAction" width="76" height="76" />
     <h1>EchoAction</h1>
-    <p>This private home-network session is protected so your civic notes stay yours. Enter your access code (or open your one-tap invite link).</p>
+    <p id="login-desc">This private home-network session is protected so your civic notes stay yours. Enter your access code (or open your one-tap invite link).</p>
     <form id="login-form">
       <label for="code" class="sr-only">Access code</label>
       <input id="code" type="password" placeholder="Access code (rsh_...)" autocomplete="current-password" required autofocus />
-      <button type="submit">Enter EchoAction</button>
-      <div id="err" class="err" role="alert"></div>
+      <button id="login-submit" type="submit">Enter EchoAction</button>
+      <div id="err" class="err" role="alert" aria-live="assertive"></div>
     </form>
   </main>
   <script>
+    (function initGateLocale() {
+      const supported = ['en', 'es', 'zh', 'ja', 'ko', 'vi', 'ar', 'tl', 'fr', 'de'];
+      const aliases = { fil: 'tl' };
+      const copy = {
+        en: { dir: 'ltr', skip: 'Skip to access form', desc: 'This private home-network session is protected so your civic notes stay yours. Enter your access code (or open your one-tap invite link).', label: 'Access code', btn: 'Enter EchoAction' },
+        es: { dir: 'ltr', skip: 'Ir al formulario', desc: 'Esta sesión privada de red local protege tus notas cívicas. Ingresa tu código de acceso.', label: 'Código de acceso', btn: 'Entrar a EchoAction' },
+        zh: { dir: 'ltr', skip: '跳至访问表单', desc: '此家庭内网会话受保护以确保您的公民笔记仅属于您。请输入访问码。', label: '访问码', btn: '进入 EchoAction' },
+        ja: { dir: 'ltr', skip: '入力フォームへスキップ', desc: 'この自宅ネットワークセッションは保護されています。アクセスコードを入力してください。', label: 'アクセスコード', btn: 'EchoAction に入る' },
+        ko: { dir: 'ltr', skip: '입력 양식으로 건너뛰기', desc: '이 홈 네트워크 세션은 시민 메모 보호를 위해 잠겨 있습니다. 액세스 코드를 입력하세요.', label: '액세스 코드', btn: 'EchoAction 시작' },
+        vi: { dir: 'ltr', skip: 'Chuyển tới biểu mẫu', desc: 'Phiên mạng nội bộ này được bảo vệ để giữ riêng tư ghi chú của bạn. Hãy nhập mã truy cập.', label: 'Mã truy cập', btn: 'Vào EchoAction' },
+        ar: { dir: 'rtl', skip: 'التخطي إلى نموذج الدخول', desc: 'هذه الجلسة المنزلية محمية للحفاظ على خصوصية ملاحظاتك المدنية. أدخل رمز الوصول.', label: 'رمز الوصول', btn: 'الدخول إلى EchoAction' },
+        tl: { dir: 'ltr', skip: 'Lumaktaw sa form', desc: 'Protektado ang pribadong sesyong ito para manatiling sa iyo ang iyong mga tala. Ilagay ang access code.', label: 'Access code', btn: 'Pumasok sa EchoAction' },
+        fr: { dir: 'ltr', skip: 'Aller au formulaire', desc: 'Cette session réseau privée protège vos notes civiques. Entrez votre code d’accès.', label: 'Code d’accès', btn: 'Entrer dans EchoAction' },
+        de: { dir: 'ltr', skip: 'Zum Anmeldeformular', desc: 'Diese private Heimnetzwerk-Sitzung schützt Ihre Notizen. Geben Sie Ihren Zugangscode ein.', label: 'Zugangscode', btn: 'EchoAction öffnen' }
+      };
+      function norm(t) {
+        if (!t || typeof t !== 'string') return '';
+        try {
+          if (typeof Intl !== 'undefined' && typeof Intl.Locale === 'function') {
+            const p = (new Intl.Locale(t.trim()).language || '').toLowerCase();
+            const m = aliases[p] || p;
+            if (supported.includes(m)) return m;
+          }
+        } catch (_) {}
+        const b = t.trim().toLowerCase().split(/[-_]/)[0];
+        const m = aliases[b] || b;
+        return supported.includes(m) ? m : '';
+      }
+      let lang = '';
+      try { const p = new URLSearchParams(location.search); lang = norm(p.get('lang') || p.get('hl') || ''); } catch (_) {}
+      if (!lang) { try { lang = norm(localStorage.getItem('roshi_echoaction_lang') || ''); } catch (_) {} }
+      if (!lang) {
+        const list = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+        for (const t of list) { const m = norm(t); if (m) { lang = m; break; } }
+      }
+      lang = lang || 'en';
+      function apply(l) {
+        const c = copy[l] || copy.en;
+        document.documentElement.lang = l;
+        document.documentElement.dir = c.dir;
+        const sel = document.getElementById('login-lang');
+        if (sel) sel.value = l;
+        document.getElementById('login-skip').textContent = c.skip;
+        document.getElementById('login-desc').textContent = c.desc;
+        const lbl = document.querySelector('label[for="code"]'); if (lbl) lbl.textContent = c.label;
+        document.getElementById('login-submit').textContent = c.btn;
+      }
+      apply(lang);
+      const sel = document.getElementById('login-lang');
+      if (sel) sel.addEventListener('change', () => {
+        const next = norm(sel.value) || 'en';
+        try { localStorage.setItem('roshi_echoaction_lang', next); } catch (_) {}
+        apply(next);
+      });
+    })();
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = document.getElementById('err');
@@ -1691,11 +1776,16 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       .call-progress-fill, .mokugyo-body, .mokugyo-mallet, .mokugyo-ripple {
         transition: none !important; animation: none !important;
       }
       .call-confetti-dot { display: none !important; }
     }
+    [dir="rtl"] .why-cue { border-left: none; border-right: 3px solid var(--teal); }
+    [dir="rtl"] .chat-msg.user { align-self: flex-start; border-bottom-right-radius: 14px; border-bottom-left-radius: 4px; }
+    [dir="rtl"] .chat-msg.ai { align-self: flex-end; border-bottom-left-radius: 14px; border-bottom-right-radius: 4px; }
+    .top-actions button[aria-current="page"] { border-color: var(--gold); color: var(--gold-soft); }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
     .hidden { display: none !important; }
     .trust-foot {
@@ -1724,6 +1814,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       <select id="lang-select" aria-label="Language" class="icon-btn">
         <option value="en">EN</option>
         <option value="es">ES</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="ar">العربية</option>
+        <option value="tl">Tagalog</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
       </select>
       <button id="btn-open-watch" type="button" class="icon-btn"><span id="lbl-nav-watch">Watch Bills</span> <span id="watch-count-badge" class="badge" style="margin-left:0.2rem;">0</span></button>
       <button id="btn-open-people" type="button" class="icon-btn">People &amp; Groups</button>
@@ -1736,6 +1834,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
   <main id="top" tabindex="-1">
     <h1 id="page-h1" class="sr-only">EchoAction — Local-First Civic Participation</h1>
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <!-- Calm 4-Step Progress Bar (Guided Mode) -->
     <div id="journey-stepper" class="stepper no-print" aria-label="Progress">
       <span id="dot-1" class="step-dot active">1. Share</span>
@@ -2341,6 +2440,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     let deferredPwaPrompt = null;
     let resolvedLegislators = null;
     let resolvedLegislatorsKey = '';
+    let lastI18nShareOpening = '';
+    let lastFocusedBeforeApproval = null;
+
+    function announceStatus(text) {
+      const sr = $('sr-status');
+      if (sr && text) sr.textContent = String(text);
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -2371,6 +2477,15 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     function showView(mode, stepNum) {
       ['step-1', 'step-2', 'step-3', 'step-4', 'view-watch', 'view-people', 'view-ballot', 'view-cases', 'view-profile', 'view-settings'].forEach((id) => $(id).classList.add('hidden'));
       $('crisis-panel').classList.add('hidden');
+      const navMap = {
+        'view-watch': 'btn-open-watch',
+        'view-people': 'btn-open-people',
+        'view-ballot': 'btn-open-ballot',
+        'view-cases': 'btn-open-cases',
+        'view-profile': 'btn-open-profile',
+        'view-settings': 'btn-open-settings',
+      };
+      Object.values(navMap).forEach((btnId) => $(btnId)?.removeAttribute('aria-current'));
       const isGuided = mode === 'guided';
       $('journey-stepper').classList.toggle('hidden', !isGuided);
       if (isGuided) {
@@ -2380,11 +2495,19 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           const d = $('dot-' + n);
           d.classList.toggle('active', n === currentStep);
           d.classList.toggle('done', n < currentStep);
+          if (n === currentStep) d.setAttribute('aria-current', 'step');
+          else d.removeAttribute('aria-current');
         });
+        announceStatus($('dot-' + currentStep)?.textContent || ('Step ' + currentStep));
       } else {
         $(mode).classList.remove('hidden');
+        if (navMap[mode]) $(navMap[mode])?.setAttribute('aria-current', 'page');
+        [1, 2, 3, 4].forEach((n) => $('dot-' + n)?.removeAttribute('aria-current'));
+        const heading = $(mode).querySelector('h2');
+        announceStatus(heading ? heading.textContent : mode);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     }
 
     function trimSummary(text, maxLen = 155) {
@@ -2448,9 +2571,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     let isShareSending = false;
 
     function renderShareThread(showTyping = false, streamingText = '') {
-      const opening = $('lang-select').value === 'es'
+      const opening = lastI18nShareOpening || ($('lang-select').value === 'es'
         ? 'Cuéntame qué asunto o preocupación tienes en mente hoy. No necesitas saber qué oficina o ley se encarga — lo vamos conversando con calma hasta encontrar el primer paso claro.'
-        : "What's something you care about that feels hard to act on? You don't need to know which official, bill, or board handles it — even if it's a mix of things, just share what's on your mind and we'll sort through it together.";
+        : "What's something you care about that feels hard to act on? You don't need to know which official, bill, or board handles it — even if it's a mix of things, just share what's on your mind and we'll sort through it together.");
       const msgs = [{ role: 'ai', text: opening }, ...shareHistory];
       let html = msgs.map((m) =>
         `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}"><div class="chat-role">${m.role === 'user' ? 'You' : 'EchoAction'}</div><div class="chat-body">${fmtChat(m.text)}</div></div>`
@@ -3445,8 +3568,16 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         </div>
       `;
       $('approval-ack').checked = false;
+      lastFocusedBeforeApproval = document.activeElement;
       $('approval-dialog').showModal();
     }
+
+    $('approval-dialog').addEventListener('close', () => {
+      if (lastFocusedBeforeApproval && typeof lastFocusedBeforeApproval.focus === 'function') {
+        lastFocusedBeforeApproval.focus();
+      }
+      lastFocusedBeforeApproval = null;
+    });
 
     $('btn-approval-cancel').addEventListener('click', () => $('approval-dialog').close('cancel'));
     $('btn-approval-confirm').addEventListener('click', async () => {
@@ -3976,6 +4107,12 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
     function applyI18n(i18n) {
       if (!i18n) return;
+      if (i18n.dir) {
+        document.documentElement.dir = i18n.dir;
+      }
+      if (i18n.share_opening) {
+        lastI18nShareOpening = i18n.share_opening;
+      }
       const setTxt = (id, val) => { const el = $(id); if (el && val) el.textContent = val; };
       setTxt('tagline', i18n.app_tagline);
       setTxt('intake-welcome', i18n.intake_welcome);
@@ -4064,9 +4201,35 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     $('lang-select').addEventListener('change', () => {
+      const next = $('lang-select').value;
+      try { localStorage.setItem('roshi_echoaction_lang', next); } catch (_) {}
+      document.documentElement.lang = next;
+      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
       loadStatus();
       renderShareThread();
     });
+
+    (function initTopNavKeyboard() {
+      const nav = document.querySelector('nav.top-actions');
+      if (!nav) return;
+      nav.addEventListener('keydown', (e) => {
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+        const items = Array.from(nav.querySelectorAll('select, button'));
+        const idx = items.indexOf(document.activeElement);
+        if (idx === -1 || !items.length) return;
+        if (document.activeElement && document.activeElement.tagName === 'SELECT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+          return;
+        }
+        e.preventDefault();
+        const isRtl = document.documentElement.dir === 'rtl';
+        let nextIdx = idx;
+        if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = items.length - 1;
+        else if (e.key === 'ArrowRight') nextIdx = (idx + (isRtl ? -1 : 1) + items.length) % items.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx + (isRtl ? 1 : -1) + items.length) % items.length;
+        items[nextIdx].focus();
+      });
+    })();
     $('btn-toggle-intranet').addEventListener('click', async () => {
       const action = currentHostingMode === 'intranet' ? 'disable_intranet' : 'enable_intranet';
       await api('/api/v1/hosting', { method: 'POST', body: JSON.stringify({ action }) });
@@ -4264,12 +4427,45 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       loadStatus();
     });
 
-    (function initLanguageFromQuery() {
-      const urlLang = new URLSearchParams(window.location.search).get('lang');
-      if (urlLang && urlLang.toLowerCase().startsWith('es') && $('lang-select')) {
-        $('lang-select').value = 'es';
-        document.documentElement.lang = 'es';
+    (function initAutoLocale() {
+      const supported = ['en', 'es', 'zh', 'ja', 'ko', 'vi', 'ar', 'tl', 'fr', 'de'];
+      const aliases = { fil: 'tl' };
+      function normTag(tag) {
+        if (!tag || typeof tag !== 'string') return '';
+        try {
+          if (typeof Intl !== 'undefined' && typeof Intl.Locale === 'function') {
+            const lang = (new Intl.Locale(tag.trim()).language || '').toLowerCase();
+            const mapped = aliases[lang] || lang;
+            if (supported.includes(mapped)) return mapped;
+          }
+        } catch (_) {}
+        const base = tag.trim().toLowerCase().split(/[-_]/)[0];
+        const mapped = aliases[base] || base;
+        return supported.includes(mapped) ? mapped : '';
       }
+      let resolved = '';
+      try {
+        const params = new URLSearchParams(window.location.search);
+        resolved = normTag(params.get('lang') || params.get('hl') || '');
+      } catch (_) {}
+      if (!resolved) {
+        try {
+          resolved = normTag(window.localStorage.getItem('roshi_echoaction_lang') || '');
+        } catch (_) {}
+      }
+      if (!resolved) {
+        const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || 'en'];
+        for (const cand of candidates) {
+          const match = normTag(cand);
+          if (match) { resolved = match; break; }
+        }
+      }
+      resolved = resolved || 'en';
+      if ($('lang-select')) $('lang-select').value = resolved;
+      document.documentElement.lang = resolved;
+      document.documentElement.dir = resolved === 'ar' ? 'rtl' : 'ltr';
     })();
 
     loadStatus().catch(() => {});

@@ -721,11 +721,41 @@ def render_lan_signin_gate_html(service_name: str, *, canonical_hostname: str = 
   }}
   .err {{ margin-top: 12px; font-size: 13px; color: #fca5a5; min-height: 18px; }}
   .note {{ margin-top: 14px; font-size: 12px; color: #a6bbd4; }}
+  @media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{ transition: none !important; animation: none !important; }}
+  }}
+  .skip-link {{
+    position: absolute; left: 12px; top: -64px; z-index: 9999; padding: 10px 16px; min-height: 44px;
+    border-radius: 10px; background: #08101c; color: #f2cf83; border: 2px solid #38bdf8;
+    font-weight: 700; text-decoration: none; display: inline-flex; align-items: center;
+  }}
+  .skip-link:focus {{ top: 12px; }}
+  .gate-lang-row {{ display: flex; justify-content: flex-end; margin-bottom: 8px; }}
+  .gate-lang {{
+    min-height: 44px; padding: 6px 10px; border-radius: 8px; font-size: 16px;
+    background: #08101c; color: #e6eef8; border: 1px solid #3c5270;
+  }}
+  .gate-lang:focus-visible {{ outline: 2px solid #38bdf8; outline-offset: 2px; }}
 </style>
 </head>
 <body>
+  <a id="gate-skip" class="skip-link" href="#tok-input">Skip to sign-in form</a>
   <main class="card">
-    <div class="pill">INTRANET (LAN) ACCESS</div>
+    <div class="gate-lang-row">
+      <select id="gate-lang" class="gate-lang" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="ar">العربية</option>
+        <option value="tl">Tagalog</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
+      </select>
+    </div>
+    <div class="pill" id="gate-pill">INTRANET (LAN) ACCESS</div>
     <h1>{safe_name}</h1>
     <p id="status-msg" aria-live="polite">Enter the local Intranet access token shown on the host computer (or scan the QR code from the host dashboard).</p>
     <form id="pair-form">
@@ -774,6 +804,58 @@ def render_lan_signin_gate_html(service_name: str, *, canonical_hostname: str = 
         ev.preventDefault();
         var t = (document.getElementById("tok-input").value || "").trim();
         if (t) exchange(t);
+      }});
+      var supported = ["en", "es", "zh", "ja", "ko", "vi", "ar", "tl", "fr", "de"];
+      var aliases = {{ fil: "tl" }};
+      var gateCopy = {{
+        en: {{ dir: "ltr", skip: "Skip to sign-in form", msg: "Enter the local Intranet access token shown on the host computer (or scan the QR code from the host dashboard).", label: "Intranet access token", btn: "Sign In on This Device" }},
+        es: {{ dir: "ltr", skip: "Ir al formulario", msg: "Ingresa el token de Intranet mostrado en la computadora anfitriona (o escanea el código QR).", label: "Token de acceso de Intranet", btn: "Iniciar Sesión" }},
+        zh: {{ dir: "ltr", skip: "跳至登录表单", msg: "请输入主机显示的局域网访问令牌（或扫描二维码）。", label: "局域网访问令牌", btn: "在此设备登录" }},
+        ja: {{ dir: "ltr", skip: "ログインフォームへ", msg: "ホストPCのイントラネットアクセスコードを入力（またはQRをスキャン）してください。", label: "イントラネットトークン", btn: "この端末でサインイン" }},
+        ko: {{ dir: "ltr", skip: "로그인 양식으로", msg: "호스트 컴퓨터의 인트라넷 액세스 토큰을 입력하거나 QR 코드를 스캔하세요.", label: "인트라넷 액세스 토큰", btn: "이 기기에서 로그인" }},
+        vi: {{ dir: "ltr", skip: "Tới biểu mẫu đăng nhập", msg: "Nhập mã truy cập mạng nội bộ trên máy chủ (hoặc quét mã QR).", label: "Mã truy cập mạng nội bộ", btn: "Đăng nhập trên thiết bị này" }},
+        ar: {{ dir: "rtl", skip: "التخطي إلى تسجيل الدخول", msg: "أدخل رمز وصول الشبكة المحلية المعروض على الجهاز المضيف (أو امسح رمز QR).", label: "رمز الشبكة المحلية", btn: "تسجيل الدخول على هذا الجهاز" }},
+        tl: {{ dir: "ltr", skip: "Lumaktaw sa form", msg: "Ilagay ang Intranet access token mula sa host computer (o i-scan ang QR code).", label: "Intranet access token", btn: "Mag-sign in sa Device" }},
+        fr: {{ dir: "ltr", skip: "Aller au formulaire", msg: "Saisissez le jeton Intranet affiché sur l’hôte (ou scannez le QR code).", label: "Jeton d’accès Intranet", btn: "Se connecter sur cet appareil" }},
+        de: {{ dir: "ltr", skip: "Zum Anmeldeformular", msg: "Geben Sie das Intranet-Token des Host-PCs ein (oder scannen Sie den QR-Code).", label: "Intranet-Zugriffstoken", btn: "Auf diesem Gerät anmelden" }}
+      }};
+      function normGateTag(tag) {{
+        if (!tag || typeof tag !== "string") return "";
+        try {{
+          if (typeof Intl !== "undefined" && typeof Intl.Locale === "function") {{
+            var p = (new Intl.Locale(tag.trim()).language || "").toLowerCase();
+            var m = aliases[p] || p;
+            if (supported.indexOf(m) !== -1) return m;
+          }}
+        }} catch (_) {{}}
+        var b = tag.trim().toLowerCase().split(/[-_]/)[0];
+        var mb = aliases[b] || b;
+        return supported.indexOf(mb) !== -1 ? mb : "";
+      }}
+      function applyGateLocale(lang) {{
+        var c = gateCopy[lang] || gateCopy.en;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = c.dir;
+        var s = document.getElementById("gate-lang");
+        if (s) s.value = lang;
+        document.getElementById("gate-skip").textContent = c.skip;
+        if (!m) document.getElementById("status-msg").textContent = c.msg;
+        var lbl = document.querySelector('label[for="tok-input"]'); if (lbl) lbl.textContent = c.label;
+        document.getElementById("submit-btn").textContent = c.btn;
+      }}
+      var gLang = "";
+      try {{ var gp = new URLSearchParams(window.location.search || ""); gLang = normGateTag(gp.get("lang") || gp.get("hl") || ""); }} catch (_) {{}}
+      if (!gLang) {{ try {{ gLang = normGateTag(window.localStorage.getItem("roshi_echoaction_lang") || ""); }} catch (_) {{}} }}
+      if (!gLang) {{
+        var nl = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (var idx = 0; idx < nl.length; idx++) {{ var gm = normGateTag(nl[idx]); if (gm) {{ gLang = gm; break; }} }}
+      }}
+      applyGateLocale(gLang || "en");
+      var gSel = document.getElementById("gate-lang");
+      if (gSel) gSel.addEventListener("change", function() {{
+        var next = normGateTag(gSel.value) || "en";
+        try {{ window.localStorage.setItem("roshi_echoaction_lang", next); }} catch (_) {{}}
+        applyGateLocale(next);
       }});
     }})();
   </script>
