@@ -1,15 +1,17 @@
 <!-- mcp-name: io.github.RIAEvangelist/roshi-echoaction-mcp -->
 
 <div align="center">
-  <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/">
+  <a href="site/index.html">
     <img src="assets/logo.png" alt="Roshi's EchoAction Logo" width="180" />
   </a>
   <h1>Roshi's EchoAction MCP</h1>
   <p><strong>One Voice. Infinite Impact.</strong> Nonpartisan, human-directed civic participation Web/Mobile PWA, dual-mode MCP server (<code>stdio</code> &amp; Streamable HTTP), and EN/ES CLI led by <strong>The Wizard Nexus (TWiN)</strong>.</p>
   <p>
-    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/">Documentation Site</a> &middot;
-    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/tools.html">MCP Tools &amp; CLI</a> &middot;
-    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/safety-intranet.html">TWiN Compass &amp; Intranet</a> &middot;
+    <a href="site/index.html"><strong>Docs Source</strong></a> &middot;
+    <a href="site/tools.html">MCP Tools &amp; CLI</a> &middot;
+    <a href="site/safety-intranet.html">TWiN Compass &amp; Intranet</a> &middot;
+    <a href="https://roshi.thewizardnexus.com/"><strong>Roshi Storefront</strong></a> &middot;
+    <a href="https://thewizardnexus.com/"><strong>The Wizard Nexus</strong></a> &middot;
     <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp">GitHub Repository</a>
   </p>
   <p>
@@ -37,7 +39,7 @@
 - **Pre-Vote Bill Awareness & Local-to-National Communities:** Surfaces active bills before fateful votes and helps you connect with nonpartisan communities working on the same issue (without ever sharing your private profile; permanently excludes Combined Arms).
 - **Voice-Preserving Action Hub + Launch-Blocking Approval Gate:** Prepares **Phone Call Scripts (1-subject Call Mode checklist front &amp; center)**, **Printable Formal Letters to Mail**, and **Personalized Emails** — requiring explicit `dry_run=True` preview and human acknowledgment before opening any handoff.
 - **Follow the Echo Accountability Ledger:** Honest execution states (`handoff_opened` never falsely marked submitted; `acknowledged` never auto-closes a case), commitment tracking, `Report an Error` corrections, and full Markdown/JSON export or wipe.
-- **Dual-Mode MCP (`stdio` &amp; Streamable HTTP) + CLI + Local PWA:** Launch the standalone dark-gold desktop/mobile PWA at [`https://roshi.echoaction.local/`](https://roshi.echoaction.local/) (port `8796`, `auto_start=False`) OR connect from **Hermes, OpenClaw, goose, Cline, Continue, VS Code, Antigravity, Codex, or Claude Code**.
+- **Dual-Mode MCP (`stdio` &amp; Streamable HTTP) + CLI + Local PWA:** Launch the standalone dark-gold desktop/mobile PWA at `https://roshi.echoaction.local/` (port `8796`, `auto_start=False`) OR connect from **Hermes, OpenClaw, goose, Cline, Continue, VS Code, Antigravity, Codex, or Claude Code**.
 
 ## Quick Start
 ```bash
@@ -52,3 +54,23 @@ python run_cli.py doctor --lang en
 python run_cli.py talk "Street flooding in Houston" --lang es
 python run_cli.py hosting open-dashboard
 ```
+
+## Accessibility & Internationalization (WAI-ARIA 1.2 + 10 Locales)
+
+Both the documentation site ([`site/i18n.js`](site/i18n.js)) and the local EchoAction PWA / Intranet sign-in experience ([`echoaction_mcp/dashboard.py`](echoaction_mcp/dashboard.py), [`echoaction_mcp/hosting.py`](echoaction_mcp/hosting.py), [`echoaction_mcp/lan_share.py`](echoaction_mcp/lan_share.py)) support standards-based accessibility and browser locale detection:
+
+- **WAI-ARIA 1.2 & Keyboard Ergonomics:** Semantic landmarks, skip-to-content navigation, accessible labels/live status announcements, responsive mobile navigation, and keyboard focus management.
+- **10 Languages with RTL Support (`Intl.Locale`):** Browser auto-detection and switcher support for `en`, `es`, `zh`, `ja`, `ko`, `vi`, `ar` (RTL `dir="rtl"`), `tl`, `fr`, and `de`.
+
+## The Wizard Nexus & Roshi Ecosystem
+
+**Roshi's EchoAction MCP** (`v0.1.0`) is built by **RIAEvangelist (Roshi)** as part of **The Wizard Nexus (TWiN)** local-first AI & civic accountability ecosystem:
+
+- **The Wizard Nexus:** [https://thewizardnexus.com/](https://thewizardnexus.com/) · **Technology & Architecture:** [https://thewizardnexus.com/technology.html](https://thewizardnexus.com/technology.html)
+- **Roshi MCP Environment & Storefront:** [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/)
+- **Companion TWiN Platforms:** **Redress** ([https://redress.thewizardnexus.com/](https://redress.thewizardnexus.com/)) · **Sentinel** ([https://sentinel.thewizardnexus.com/](https://sentinel.thewizardnexus.com/)) · **PreCrisis** ([https://precrisis.ai/](https://precrisis.ai/))
+- **Local Documentation Site Source:** [site/index.html](site/index.html) (`https://roshi.echoaction.local/` PWA)
+
+## License
+
+MIT © [RIAEvangelist (Roshi)](LICENSE) — see [LICENSE](LICENSE). Commercial storefront & ecosystem information: [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/).
