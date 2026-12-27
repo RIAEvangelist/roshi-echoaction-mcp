@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = REPO_ROOT / "site"
@@ -66,6 +66,7 @@ def test_all_four_site_pages_seo_a11y_and_locales() -> None:
         assert '<footer role="contentinfo">' in html
         assert '<script src="i18n.js" defer></script>' in html
         assert 'href="setup.html"' in html
+        assert '<strong style="color:var(--gold-soft);">Roshi\'s EchoAction MCP</strong>' in html
         assert html.count("<h1") == 1
         assert 'property="og:image"' in html
         assert 'name="twitter:card"' in html
@@ -81,6 +82,7 @@ def test_all_four_site_pages_seo_a11y_and_locales() -> None:
 
 
 def test_playwright_four_pages_desktop_mobile_and_rtl() -> None:
+    sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
     handler = functools.partial(_QuietHandler, directory=str(SITE_DIR))
     srv = socketserver.TCPServer(("127.0.0.1", 0), handler)
     port = srv.server_address[1]
@@ -91,7 +93,6 @@ def test_playwright_four_pages_desktop_mobile_and_rtl() -> None:
             try:
                 browser = p.chromium.launch(channel="chrome", headless=True)
             except Exception as exc:
-                import pytest
                 pytest.skip(f"Chrome browser unavailable in Playwright environment: {exc}")
             try:
                 page_errors: list[str] = []
