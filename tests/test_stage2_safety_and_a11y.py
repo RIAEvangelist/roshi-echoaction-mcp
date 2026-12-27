@@ -120,9 +120,10 @@ def test_wcag21_aa_markup_and_site_invariants() -> None:
     assert ".skip-link" in styles_css
     assert ":focus-visible" in styles_css
     assert "background-color: var(--bg);" in styles_css
-    for html_name in ("index.html", "tools.html", "safety-intranet.html"):
+    for html_name in ("index.html", "tools.html", "safety-intranet.html", "setup.html"):
         doc = (repo_root / "site" / html_name).read_text(encoding="utf-8")
         assert 'class="skip-link" href="#main-content"' in doc
         assert '<main id="main-content" tabindex="-1">' in doc
     index_html = (repo_root / "site" / "index.html").read_text(encoding="utf-8")
     assert "<h2>Core Capabilities</h2>" in index_html
+    assert "assets/roshi-echoaction-mcp-header.png" in index_html

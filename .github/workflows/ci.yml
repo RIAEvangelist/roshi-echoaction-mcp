@@ -38,8 +38,13 @@ jobs:
           test -f site/index.html
           test -f site/tools.html
           test -f site/safety-intranet.html
+          test -f site/setup.html
+          test -f site/robots.txt
+          test -f site/sitemap.xml
           test -f site/.nojekyll
           test -f site/assets/logo.png
+          test -f site/assets/roshi-echoaction-mcp-header.png
           test -f assets/logo.png
+          test -f assets/roshi-echoaction-mcp-header.png
           test -f assets/mokugyo.png
           test -f assets/mokugyo-mallet.png

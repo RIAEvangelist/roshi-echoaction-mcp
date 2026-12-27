@@ -154,7 +154,7 @@ def test_playwright_site_and_studio_responsive_rtl_and_keyboard(tmp_path: Path) 
                 ctx_mob = browser.new_context(viewport={"width": 375, "height": 812}, locale="en-US")
                 mob = ctx_mob.new_page()
                 mob.on("pageerror", lambda err: page_errors.append(str(err)))
-                for rel in ("index.html", "tools.html", "safety-intranet.html"):
+                for rel in ("index.html", "tools.html", "safety-intranet.html", "setup.html"):
                     mob.goto(f"http://127.0.0.1:{site_port}/{rel}", wait_until="networkidle")
                     overflow = mob.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
                     assert overflow is False, f"Mobile horizontal overflow on {rel}"

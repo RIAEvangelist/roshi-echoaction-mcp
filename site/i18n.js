@@ -268,15 +268,120 @@
     });
   }
 
+  var EXTRA_STRINGS = {
+    en: {
+      navSetup: 'Install & Multi-AI',
+      setupH1: 'Install & Multi-Client Setup',
+      setupLead: "Run Roshi's EchoAction MCP cleanly on any machine via zero-config bootstrap_mcp.py, Python packaging, or Streamable HTTP across Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue, and VS Code.",
+      setupInstallTitle: 'Quick Install & Zero-Config Bootstrap',
+      setupClientsTitle: 'Multi-Client MCP & Plugin Configuration',
+      setupHttpTitle: 'Dual-Mode HTTP Transport & Local PWA Studio',
+      setupRegistryTitle: 'Glama, PyPI & MCP Registry Metadata',
+    },
+    es: {
+      navSetup: 'Instalación y Multi-IA',
+      setupH1: 'Instalación y Configuración Multi-Cliente',
+      setupLead: 'Ejecuta EchoAction MCP localmente mediante bootstrap_mcp.py sin configuración previa, paquete Python o Streamable HTTP en Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue y VS Code.',
+      setupInstallTitle: 'Instalación Rápida y Arranque Sin Configuración',
+      setupClientsTitle: 'Configuración MCP y Complementos Multi-Cliente',
+      setupHttpTitle: 'Transporte HTTP Dual y Estudio PWA Local',
+      setupRegistryTitle: 'Metadatos de Glama, PyPI y Registro MCP',
+    },
+    fr: {
+      navSetup: 'Installation & Multi-IA',
+      setupH1: 'Installation et Configuration Multi-Clients',
+      setupLead: 'Exécutez EchoAction MCP localement avec bootstrap_mcp.py, le paquet Python ou Streamable HTTP sur Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue et VS Code.',
+      setupInstallTitle: 'Installation Rapide et Démarrage Sans Configuration',
+      setupClientsTitle: 'Configuration MCP et Plugins Multi-Clients',
+      setupHttpTitle: 'Transport HTTP Double Mode et Studio PWA Local',
+      setupRegistryTitle: 'Métadonnées Glama, PyPI et Registre MCP',
+    },
+    de: {
+      navSetup: 'Installation & Multi-KI',
+      setupH1: 'Installation & Multi-Client-Einrichtung',
+      setupLead: 'Starten Sie EchoAction MCP lokal per bootstrap_mcp.py, Python-Paket oder Streamable HTTP für Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue und VS Code.',
+      setupInstallTitle: 'Schnellinstallation & Zero-Config-Bootstrap',
+      setupClientsTitle: 'Multi-Client-MCP & Plugin-Konfiguration',
+      setupHttpTitle: 'Dual-Mode-HTTP-Transport & Lokales PWA-Studio',
+      setupRegistryTitle: 'Glama-, PyPI- & MCP-Registry-Metadaten',
+    },
+    vi: {
+      navSetup: 'Cài đặt & Đa AI',
+      setupH1: 'Cài đặt & Thiết lập Đa Khách hàng',
+      setupLead: 'Chạy EchoAction MCP cục bộ qua bootstrap_mcp.py không cần cấu hình, gói Python hoặc Streamable HTTP trên Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue và VS Code.',
+      setupInstallTitle: 'Cài đặt nhanh & Khởi chạy tự động',
+      setupClientsTitle: 'Cấu hình MCP & Plugin đa nền tảng',
+      setupHttpTitle: 'Truyền tải HTTP hai chế độ & PWA cục bộ',
+      setupRegistryTitle: 'Siêu dữ liệu Glama, PyPI & MCP Registry',
+    },
+    zh: {
+      navSetup: '安装与多客户端',
+      setupH1: '安装与多客户端配置',
+      setupLead: '通过零配置 bootstrap_mcp.py、Python 安装包或 Streamable HTTP，在 Antigravity、Hermes、Codex、Claude Code、OpenClaw、goose、Cline、Continue 和 VS Code 中本地运行 EchoAction MCP。',
+      setupInstallTitle: '快速安装与零配置引导',
+      setupClientsTitle: '多客户端 MCP 与插件配置',
+      setupHttpTitle: '双模式 HTTP 传输与本地 PWA 工作室',
+      setupRegistryTitle: 'Glama、PyPI 与 MCP 注册表元数据',
+    },
+    ja: {
+      navSetup: '導入とマルチAI設定',
+      setupH1: 'インストールとマルチクライアント設定',
+      setupLead: 'ゼロ設定の bootstrap_mcp.py、Python パッケージ、または Streamable HTTP で Antigravity、Hermes、Codex、Claude Code、OpenClaw、goose、Cline、Continue、VS Code に EchoAction MCP を導入できます。',
+      setupInstallTitle: 'クイック導入とゼロ設定ブートストラップ',
+      setupClientsTitle: 'マルチクライアント MCP とプラグイン設定',
+      setupHttpTitle: 'デュアルモード HTTP 転送とローカル PWA Studio',
+      setupRegistryTitle: 'Glama・PyPI・MCP レジストリのメタデータ',
+    },
+    ko: {
+      navSetup: '설치 및 멀티 AI',
+      setupH1: '설치 및 멀티 클라이언트 설정',
+      setupLead: '무설정 bootstrap_mcp.py, Python 패키지 또는 Streamable HTTP를 통해 Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue 및 VS Code에서 EchoAction MCP를 로컬 실행하세요.',
+      setupInstallTitle: '빠른 설치 및 무설정 부트스트랩',
+      setupClientsTitle: '멀티 클라이언트 MCP 및 플러그인 설정',
+      setupHttpTitle: '듀얼 모드 HTTP 전송 및 로컬 PWA 스튜디오',
+      setupRegistryTitle: 'Glama, PyPI 및 MCP 레지스트리 메타데이터',
+    },
+    ar: {
+      navSetup: 'التثبيت وتعدد المنصات',
+      setupH1: 'التثبيت وإعداد العملاء المتعددين',
+      setupLead: 'شغّل EchoAction MCP محلياً عبر bootstrap_mcp.py أو حزمة بايثون أو Streamable HTTP عبر Antigravity وHermes وCodex وClaude Code وOpenClaw وgoose وCline وContinue وVS Code.',
+      setupInstallTitle: 'التثبيت السريع والبدء التلقائي',
+      setupClientsTitle: 'إعداد MCP والإضافات للعملاء المتعددين',
+      setupHttpTitle: 'نقل HTTP المزدوج واستوديو PWA المحلي',
+      setupRegistryTitle: 'بيانات Glama وPyPI وسجل MCP',
+    },
+    tl: {
+      navSetup: 'Pag-install at Multi-AI',
+      setupH1: 'Pag-install at Multi-Client Setup',
+      setupLead: 'Patakbuhin nang lokal ang EchoAction MCP gamit ang zero-config bootstrap_mcp.py, Python package, o Streamable HTTP sa Antigravity, Hermes, Codex, Claude Code, OpenClaw, goose, Cline, Continue, at VS Code.',
+      setupInstallTitle: 'Mabilisang Pag-install at Zero-Config Bootstrap',
+      setupClientsTitle: 'Konpigurasyon ng Multi-Client MCP at Plugin',
+      setupHttpTitle: 'Dual-Mode HTTP Transport at Lokal na PWA Studio',
+      setupRegistryTitle: 'Metadata ng Glama, PyPI at MCP Registry',
+    },
+  };
+
+  function applyExtraLocale(loc) {
+    var dict = EXTRA_STRINGS[loc] || EXTRA_STRINGS.en;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key && dict[key]) {
+        el.textContent = dict[key];
+      }
+    });
+  }
+
   function init() {
     var initial = detectLocale();
     applyLocale(initial);
+    applyExtraLocale(initial);
     var sel = document.getElementById('site-lang-select');
     if (sel) {
       sel.addEventListener('change', function () {
         var next = normalizeTag(sel.value) || 'en';
         try { window.localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
         applyLocale(next);
+        applyExtraLocale(next);
       });
     }
     initMobileNav();

@@ -2,14 +2,20 @@
 
 <div align="center">
   <a href="site/index.html">
-    <img src="assets/logo.png" alt="Roshi's EchoAction Logo" width="180" />
+    <img src="assets/roshi-echoaction-mcp-header.png" alt="Roshi's EchoAction MCP — One Voice. Infinite Impact." width="860" />
   </a>
+  <p>
+    <a href="site/index.html">
+      <img src="assets/logo.png" alt="Roshi's EchoAction Logo" width="96" />
+    </a>
+  </p>
   <h1>Roshi's EchoAction MCP</h1>
   <p><strong>One Voice. Infinite Impact.</strong> Nonpartisan, human-directed civic participation Web/Mobile PWA, dual-mode MCP server (<code>stdio</code> &amp; Streamable HTTP), and EN/ES CLI led by <strong>The Wizard Nexus (TWiN)</strong>.</p>
   <p>
     <a href="site/index.html"><strong>Docs Source</strong></a> &middot;
     <a href="site/tools.html">MCP Tools &amp; CLI</a> &middot;
     <a href="site/safety-intranet.html">TWiN Compass &amp; Intranet</a> &middot;
+    <a href="site/setup.html">Install &amp; Multi-AI</a> &middot;
     <a href="https://roshi.thewizardnexus.com/"><strong>Roshi Storefront</strong></a> &middot;
     <a href="https://thewizardnexus.com/"><strong>The Wizard Nexus</strong></a> &middot;
     <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp">GitHub Repository</a>
