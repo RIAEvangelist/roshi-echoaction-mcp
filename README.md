@@ -1,21 +1,21 @@
 <!-- mcp-name: io.github.RIAEvangelist/roshi-echoaction-mcp -->
 
 <div align="center">
-  <a href="site/index.html">
+  <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/">
     <img src="assets/roshi-echoaction-mcp-header.png" alt="Roshi's EchoAction MCP — One Voice. Infinite Impact." width="860" />
   </a>
   <p>
-    <a href="site/index.html">
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/">
       <img src="assets/logo.png" alt="Roshi's EchoAction Logo" width="96" />
     </a>
   </p>
   <h1>Roshi's EchoAction MCP</h1>
   <p><strong>One Voice. Infinite Impact.</strong> Nonpartisan, human-directed civic participation Web/Mobile PWA, dual-mode MCP server (<code>stdio</code> &amp; Streamable HTTP), and EN/ES CLI led by <strong>The Wizard Nexus (TWiN)</strong>.</p>
   <p>
-    <a href="site/index.html"><strong>Docs Source</strong></a> &middot;
-    <a href="site/tools.html">MCP Tools &amp; CLI</a> &middot;
-    <a href="site/safety-intranet.html">TWiN Compass &amp; Intranet</a> &middot;
-    <a href="site/setup.html">Install &amp; Multi-AI</a> &middot;
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/"><strong>Documentation Site</strong></a> &middot;
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/tools.html">MCP Tools &amp; CLI</a> &middot;
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/safety-intranet.html">TWiN Compass &amp; Intranet</a> &middot;
+    <a href="https://riaevangelist.github.io/roshi-echoaction-mcp/setup.html">Install &amp; Multi-AI</a> &middot;
     <a href="https://roshi.thewizardnexus.com/"><strong>Roshi Storefront</strong></a> &middot;
     <a href="https://thewizardnexus.com/"><strong>The Wizard Nexus</strong></a> &middot;
     <a href="https://github.com/RIAEvangelist/roshi-echoaction-mcp">GitHub Repository</a>
@@ -75,7 +75,7 @@ Both the documentation site ([`site/i18n.js`](site/i18n.js)) and the local EchoA
 - **The Wizard Nexus:** [https://thewizardnexus.com/](https://thewizardnexus.com/) · **Technology & Architecture:** [https://thewizardnexus.com/technology.html](https://thewizardnexus.com/technology.html)
 - **Roshi MCP Environment & Storefront:** [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/)
 - **Companion TWiN Platforms:** **Redress** ([https://redress.thewizardnexus.com/](https://redress.thewizardnexus.com/)) · **Sentinel** ([https://sentinel.thewizardnexus.com/](https://sentinel.thewizardnexus.com/)) · **PreCrisis** ([https://precrisis.ai/](https://precrisis.ai/))
-- **Local Documentation Site Source:** [site/index.html](site/index.html) (`https://roshi.echoaction.local/` PWA)
+- **Documentation Site:** [https://riaevangelist.github.io/roshi-echoaction-mcp/](https://riaevangelist.github.io/roshi-echoaction-mcp/) (source: [site/index.html](site/index.html) · [site/setup.html](site/setup.html) · `https://roshi.echoaction.local/` PWA)
 
 ## License
 
